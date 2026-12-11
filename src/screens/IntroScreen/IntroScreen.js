@@ -82,7 +82,7 @@ export default function IntroScreen({ onSkip, onContinue, onMatching, onBack, ma
       <iframe
         ref={frameRef}
         className="intro-screen__planet"
-        src={`${process.env.PUBLIC_URL}/intro/planet.html?v=onboarding-morph-3`}
+        src={`${process.env.PUBLIC_URL}/intro/planet.html?v=onboarding-morph-4`}
         title={goals ? 'Для чего тебе нужен ВПН?' : ''}
         aria-hidden={goals ? undefined : 'true'}
         tabIndex={goals ? 0 : -1}

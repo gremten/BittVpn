@@ -721,8 +721,8 @@ async function animateMatchingChips(selectedIndices, isCurrent, onSnakeVisible) 
     const shape = pointTransform(delta) + " scale(" + 8 / rect.width + "," + 8 / rect.height + ")";
     animateMatch(t, [{ opacity: 1 }, { opacity: 0 }], { duration: 72, delay: stagger, easing: matchFadeEase });
     const pill = animateMatch(el, [
-      { transform: "translate3d(0,0,0) scale(1)" },
-      { transform: shape },
+      { transform: "translate3d(0,0,0) scale(1)", borderRadius: G.layout.chipRadius + "px" },
+      { transform: shape, borderRadius: "50%" },
     ], { duration, delay: moveDelay, easing: matchEase });
     const handoff = { duration: 42, delay: moveDelay + duration, easing: matchFadeEase };
     animateMatch(el, [{ opacity: 1 }, { opacity: 0 }], handoff);
