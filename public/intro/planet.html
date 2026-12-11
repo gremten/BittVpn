@@ -801,13 +801,6 @@ function startMatchingTransition() {
   gMatrix.dataset.variant = "snake";
   gMatch.hidden = false;
   matchTimers.push(setTimeout(() => gMatch.classList.add("show"), 180));
-  matchTimers.push(setTimeout(() => {
-    gMatchTitle.classList.add("swap");
-    matchTimers.push(setTimeout(() => {
-      gMatchTitle.textContent = "Проверяем пинг и доступность";
-      gMatchTitle.classList.remove("swap");
-    }, 200));
-  }, 1500));
   matchTimers.push(setTimeout(() => { minimumElapsed = true; submitIfReady(); }, 2000));
   animateMatchingChips(chosen, isCurrent, () => { motionReady = true; submitIfReady(); }).catch(() => {
     motionReady = true;

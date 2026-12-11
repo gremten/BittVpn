@@ -9,6 +9,7 @@ export default function IntroScreen({ onSkip, onContinue, onMatching, onBack, ma
   const [rendererReady, setRendererReady] = useState(false);
   const [goals, setGoals] = useState(false);
   const [goalAction, setGoalAction] = useState(null);
+  const [recommendationArtReady, setRecommendationArtReady] = useState(false);
 
   const post = useCallback((message) => {
     frameRef.current?.contentWindow?.postMessage(message, window.location.origin);
@@ -33,8 +34,22 @@ export default function IntroScreen({ onSkip, onContinue, onMatching, onBack, ma
   }, [active, matching, post, postInsets, restoredGoals]);
 
   useEffect(() => {
-    if (matching && resultsReady) post({ type: 'bitt-intro-matching-ready' });
-  }, [matching, post, resultsReady]);
+    let active = true;
+    const image = new Image();
+    const done = () => { if (active) setRecommendationArtReady(true); };
+    image.onload = () => {
+      if (typeof image.decode === "function") image.decode().catch(() => {}).then(done);
+      else done();
+    };
+    image.onerror = done;
+    const timeout = window.setTimeout(done, 4000);
+    image.src = process.env.PUBLIC_URL + "/intro/assets/onboarding-germany.svg";
+    return () => { active = false; window.clearTimeout(timeout); image.onload = null; image.onerror = null; };
+  }, []);
+
+  useEffect(() => {
+    if (matching && resultsReady && recommendationArtReady) post({ type: 'bitt-intro-matching-ready' });
+  }, [matching, post, resultsReady, recommendationArtReady]);
 
   useEffect(() => {
     const handleMessage = (event) => {
@@ -82,7 +97,7 @@ export default function IntroScreen({ onSkip, onContinue, onMatching, onBack, ma
       <iframe
         ref={frameRef}
         className="intro-screen__planet"
-        src={`${process.env.PUBLIC_URL}/intro/planet.html?v=onboarding-morph-9`}
+        src={`${process.env.PUBLIC_URL}/intro/planet.html?v=onboarding-morph-10`}
         title={goals ? 'Для чего тебе нужен ВПН?' : ''}
         aria-hidden={goals ? undefined : 'true'}
         tabIndex={goals ? 0 : -1}

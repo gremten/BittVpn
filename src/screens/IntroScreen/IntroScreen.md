@@ -33,3 +33,5 @@ After the result and minimum time are ready, the snake completes its current ste
 The snake uses discrete cell steps without interpolating positions. At completion its current frame is already aligned to the matrix, then the 300 ms exit starts.
 
 The iframe starts immediately while app fonts load. React welcome text and controls stay hidden and inactive until the bounded font readiness gate resolves.
+
+Recommendation artwork starts loading during intro. Matching waits for image load and decode before signaling readiness; failure or timeout does not block navigation. The loading title remains «Подбираем лучшую локацию».
