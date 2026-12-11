@@ -1,6 +1,6 @@
 
 .onboarding-recommendations {
-  padding: calc(8px + var(--app-safe-top)) 16px calc(24px + var(--app-safe-bottom));
+  padding: calc(18px + var(--app-safe-top)) 16px calc(24px + var(--app-safe-bottom));
   color: #fff;
   font-variant-numeric: tabular-nums;
 }
