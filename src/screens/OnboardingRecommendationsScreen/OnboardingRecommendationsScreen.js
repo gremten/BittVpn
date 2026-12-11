@@ -3,7 +3,7 @@ import MatchDots from '../../components/ui/MatchDots';
 import './OnboardingRecommendationsScreen.css';
 
 function TopRecommendation({ location, onClick }) {
-  const { code, cardTitle, tags, matchedTags, pingMs, totalGoals, matchCount, matchPercent, price } = location;
+  const { cardTitle, tags, matchedTags, pingMs, totalGoals, matchCount, matchPercent, price } = location;
   const orderedTags = [...matchedTags, ...tags.filter((tag) => !matchedTags.includes(tag))];
   return (
     <Block type="inverse" className="onboarding-top" data-figma-node="5053:5904">
@@ -19,8 +19,8 @@ function TopRecommendation({ location, onClick }) {
           </p>
         </div>
       </div>
-      <div className={`onboarding-top__art${code === 'DE' ? ' onboarding-top__art--germany' : ''}`}>
-        {code === 'DE' && <img src={`${process.env.PUBLIC_URL}/intro/assets/onboarding-germany.svg`} width="151" height="148" alt="" />}
+      <div className="onboarding-top__art">
+        <img src={`${process.env.PUBLIC_URL}/intro/assets/onboarding-germany.svg`} width="151" height="148" alt="" />
         <span className="onboarding-top__ping">
           <span className="onboarding-top__ping-label">{pingMs ?? '—'} мс</span>
         </span>
