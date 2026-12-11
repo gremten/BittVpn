@@ -20,7 +20,7 @@ function TopRecommendation({ location, onClick }) {
         </div>
       </div>
       <div className="onboarding-top__art">
-        <img src={`${process.env.PUBLIC_URL}/intro/assets/onboarding-germany.svg`} width="151" height="148" alt="" />
+        <img src={`${process.env.PUBLIC_URL}/intro/assets/onboarding-illustration.webp`} width="151" height="148" alt="" />
         <span className="onboarding-top__ping">
           <span className="onboarding-top__ping-label">{pingMs ?? '—'} мс</span>
         </span>

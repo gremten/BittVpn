@@ -43,7 +43,7 @@ export default function IntroScreen({ onSkip, onContinue, onMatching, onBack, ma
     };
     image.onerror = done;
     const timeout = window.setTimeout(done, 4000);
-    image.src = process.env.PUBLIC_URL + "/intro/assets/onboarding-germany.svg";
+    image.src = process.env.PUBLIC_URL + "/intro/assets/onboarding-illustration.webp";
     return () => { active = false; window.clearTimeout(timeout); image.onload = null; image.onerror = null; };
   }, []);
 
