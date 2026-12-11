@@ -27,3 +27,5 @@ Matching cancellation uses Telegram BackButton in the Mini App. The intro render
 The Skip button appears with the main welcome action at 2350 ms, and is unreachable before then. The disabled goal action uses bittos mapped tokens bg/action/disabled (solid #0E1116) and text/action/disabled (#919293), as specified for the goal action.
 
 The goal heading, subtitle and fixed action start together and use the same 300 ms curve. Matching waits at least 2 seconds and for results; reduced motion waits for results without artificial delay.
+
+After the result and minimum time are ready, the snake completes its current step to an exact matrix cell before the 300 ms exit. Cancellation stops pending animations. Reduced motion skips the wait.

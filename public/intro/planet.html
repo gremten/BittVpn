@@ -675,12 +675,13 @@ let matchingActive = false;
 const matchTimers = [];
 let finishWhenReady = null;
 const matchAnimations = [];
+const snakeAnimations = [];
 const snakePath = [0, 1, 2, 3, 7, 6, 5, 9, 10, 11, 15, 14, 13, 12, 8, 4];
 const matchEase = "cubic-bezier(.22,.72,.24,1)";
 const matchFadeEase = "cubic-bezier(.4,0,.2,1)";
 
 function clearMatchTimers() { while (matchTimers.length) clearTimeout(matchTimers.pop()); }
-function clearMatchAnimations() { while (matchAnimations.length) matchAnimations.pop().cancel(); }
+function clearMatchAnimations() { while (matchAnimations.length) matchAnimations.pop().cancel(); snakeAnimations.length = 0; }
 function animateMatch(el, frames, options) {
   const animation = el.animate(frames, { fill: "both", ...options });
   matchAnimations.push(animation);
@@ -741,7 +742,7 @@ async function animateMatchingChips(selectedIndices, isCurrent, onSnakeVisible) 
     const frames = Array.from({ length: snakePath.length + 1 }, (_, step) => ({
       transform: pointTransform(points[snakePath[(order + step) % snakePath.length]]),
     }));
-    animateMatch(point, frames, { duration: 1420, iterations: Infinity, easing: "cubic-bezier(.34,.12,.54,1)" });
+    snakeAnimations.push(animateMatch(point, frames, { duration: 1420, iterations: Infinity, easing: "cubic-bezier(.34,.12,.54,1)" }));
   });
   matchTimers.push(setTimeout(onSnakeVisible, 535));
 }
@@ -756,11 +757,28 @@ function startMatchingTransition() {
   let motionReady = REDUCED || typeof gMatrix.animate !== "function";
   const isCurrent = () => matchingActive && finishWhenReady === ready;
   let exiting = false;
+  async function stopSnakeAtCell() {
+    if (!snakeAnimations.length) return;
+    const reference = snakeAnimations[0];
+    const time = Number(reference.currentTime) || 0;
+    const cycle = 1420;
+    const progress = reference.effect.getComputedTiming().progress;
+    if (progress == null) return;
+    const target = Math.min(1, Math.ceil((progress + 0.00001) * snakePath.length) / snakePath.length);
+    const bezier = (t, a, b) => 3 * (1-t) ** 2 * t * a + 3 * (1-t) * t * t * b + t ** 3;
+    let low = 0, high = 1;
+    for (let i = 0; i < 32; i++) { const mid = (low + high) / 2; if (bezier(mid, .12, 1) < target) low = mid; else high = mid; }
+    const targetTime = (Math.floor(time / cycle) + bezier((low + high) / 2, .34, .54)) * cycle;
+    snakeAnimations.forEach(animation => animation.effect.updateTiming({ iterations: targetTime / cycle }));
+    await Promise.allSettled(snakeAnimations.map(animation => animation.finished));
+  }
   async function submitIfReady() {
     if (exiting || !isCurrent() || !resultsReady || !motionReady || !minimumElapsed) return;
     exiting = true;
     clearMatchTimers();
     if (!REDUCED && matchAnimations.length) {
+      await stopSnakeAtCell();
+      if (!isCurrent()) return;
       matchAnimations.forEach(animation => animation.pause());
       const matrix = gMatrix.getBoundingClientRect();
       const cx = matrix.left + matrix.width / 2;
@@ -792,6 +810,7 @@ function startMatchingTransition() {
 
   gRoot.classList.add("matching");
   gBtn.disabled = true;
+  snakeAnimations.length = 0;
   gMatchTitle.textContent = "Подбираем лучшую локацию";
   gMatchTitle.classList.remove("swap");
   gMatchTitle.style.top = gHead.style.top;
