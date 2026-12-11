@@ -6,7 +6,7 @@ function TopRecommendation({ location, onClick }) {
   const { cardTitle, tags, matchedTags, pingMs, totalGoals, matchCount, matchPercent, price } = location;
   const orderedTags = [...matchedTags, ...tags.filter((tag) => !matchedTags.includes(tag))];
   return (
-    <Block type="inverse" className="onboarding-top" data-figma-node="5053:5904">
+    <Block data-screen-exit type="inverse" className="onboarding-top" data-figma-node="5053:5904">
       <div className="onboarding-top__body">
         <div>
           <h2>{cardTitle.toLowerCase()}</h2>
@@ -52,14 +52,14 @@ export default function OnboardingRecommendationsScreen({ locations = [], onBack
           <Button size="small" type="ghost" color="none" onClick={onBack}>‹ Назад</Button>
         </header>
       )}
-      <div className="onboarding-recommendations__heading">
+      <div className="onboarding-recommendations__heading" data-screen-exit>
         <h1 id="onboarding-recommendations-title">Вот что тебе подойдёт</h1>
         {top ? <p>{subtitle}</p> : <Skeleton type="font" width={224} />}
       </div>
       {top ? (
         <TopRecommendation location={top} onClick={() => onOpenCountry(top.id)} />
       ) : <Block state="loading" className="onboarding-top--loading" />}
-      <section className="onboarding-recommendations__alternatives" aria-labelledby="onboarding-alternatives-title">
+      <section data-screen-exit className="onboarding-recommendations__alternatives" aria-labelledby="onboarding-alternatives-title">
         <h2 id="onboarding-alternatives-title">/ещё варианты</h2>
         <div className="onboarding-recommendations__list">
           {top ? alternatives.map((location) => (
