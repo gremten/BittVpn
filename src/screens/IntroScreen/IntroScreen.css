@@ -53,3 +53,8 @@
 .intro-screen__goal-appear { animation: intro-goal-appear 300ms cubic-bezier(.25,0,.1,1) both; }
 @keyframes intro-goal-appear { from { opacity: 0; } to { opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { .intro-screen__goal-appear { animation: none; } }
+
+/* Keep the planet running while the host fonts finish loading. */
+.intro-screen--fonts-pending .intro-screen__copy,
+.intro-screen--fonts-pending .intro-screen__skip,
+.intro-screen--fonts-pending .intro-screen__action { visibility: hidden !important; pointer-events: none !important; }

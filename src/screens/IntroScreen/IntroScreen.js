@@ -2,7 +2,7 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react
 import { AppTabBar, Button } from '../../components/ui';
 import './IntroScreen.css';
 
-export default function IntroScreen({ onSkip, onContinue, onMatching, onBack, matching, active, restoredGoals, resultsReady }) {
+export default function IntroScreen({ onSkip, onContinue, onMatching, onBack, matching, active, restoredGoals, resultsReady, fontsReady }) {
   const frameRef = useRef(null);
   const sectionRef = useRef(null);
   const [started, setStarted] = useState(false);
@@ -71,7 +71,7 @@ export default function IntroScreen({ onSkip, onContinue, onMatching, onBack, ma
   return (
     <section
       ref={sectionRef}
-      className={`intro-screen${started ? ' intro-screen--started' : ''}${goals ? ' intro-screen--goals' : ''}`}
+      className={`intro-screen${started ? ' intro-screen--started' : ''}${goals ? ' intro-screen--goals' : ''}${!fontsReady ? ' intro-screen--fonts-pending' : ''}`}
       aria-label="Знакомство с BittVPN"
     >
       {matching && onBack && (
@@ -87,7 +87,7 @@ export default function IntroScreen({ onSkip, onContinue, onMatching, onBack, ma
         aria-hidden={goals ? undefined : 'true'}
         tabIndex={goals ? 0 : -1}
       />
-      <Button className="intro-screen__skip" size="small" type="ghost" color="none" onClick={onSkip} tabIndex={started && !goals ? 0 : -1}>
+      <Button className="intro-screen__skip" size="small" type="ghost" color="none" onClick={onSkip} tabIndex={started && !goals && fontsReady ? 0 : -1}>
         Пропустить
       </Button>
       <div className="intro-screen__copy">
@@ -111,7 +111,7 @@ export default function IntroScreen({ onSkip, onContinue, onMatching, onBack, ma
       )}
       <div className="intro-screen__action" inert={goals ? '' : undefined}>
         <AppTabBar type="action" color="ghost">
-          <Button size="large" type="primary" color="accent" fullWidth onClick={handleStart}>
+          <Button size="large" type="primary" color="accent" fullWidth disabled={!fontsReady} onClick={handleStart}>
             Начать путешествие
           </Button>
         </AppTabBar>

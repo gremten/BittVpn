@@ -606,13 +606,14 @@ export default function App() {
 
   return (
     <AppShell figmaNode={figmaNode} surfaceRef={screenSurfaceRef}>
-      {!appReady ? (
+      {!appReady && !introVisible ? (
         <AppLoadingScreen />
       ) : (
         <>
       {inOnboarding && (
         <div hidden={!introVisible}>
           <IntroScreen
+            fontsReady={appReady}
             active={introVisible}
             matching={isMatching}
             restoredGoals={onboardingGoals}

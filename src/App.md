@@ -117,3 +117,5 @@ with `loading 6532:50286` as the loading fallback.
 ## Onboarding recommendations
 
 App owns the goals and ranks the offers. The matching stack entry is replaced by recommendations when the iframe submits the goals. Both matching and recommendations pop to the still-mounted intro. Telegram uses its native BackButton; a web back control is rendered only when the native control is unavailable. On return, its same-origin restore message reinstates the goals. Country details use the selected onboarding offer while this stack is active.
+
+The intro mounts immediately while the app fonts load. The Main-shaped skeleton is reserved for other screens waiting on fonts. Intro text and actions remain hidden until font readiness resolves.

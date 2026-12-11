@@ -31,3 +31,5 @@ The goal heading, subtitle and fixed action start together and use the same 300 
 After the result and minimum time are ready, the snake completes its current step to an exact matrix cell before the 300 ms exit. Cancellation stops pending animations. Reduced motion skips the wait.
 
 The snake uses discrete cell steps without interpolating positions. At completion its current frame is already aligned to the matrix, then the 300 ms exit starts.
+
+The iframe starts immediately while app fonts load. React welcome text and controls stay hidden and inactive until the bounded font readiness gate resolves.
