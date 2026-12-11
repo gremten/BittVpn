@@ -1,0 +1,27 @@
+
+.onboarding-recommendations {
+  padding: calc(8px + var(--app-safe-top)) 16px calc(24px + var(--app-safe-bottom));
+  color: #fff;
+  font-variant-numeric: tabular-nums;
+}
+.onboarding-recommendations__nav { margin-left: -8px; }
+.onboarding-recommendations__heading { display: grid; justify-items: center; gap: 8px; margin: 16px 0 24px; text-align: center; }
+.onboarding-recommendations__heading h1 { margin: 0; font: 400 clamp(20px, 5.8vw, 24px)/32px "Martian Grotesk", var(--font-body); }
+.onboarding-recommendations__heading p { margin: 0; color: var(--text-secondary); font-size: 14px; line-height: 20px; white-space: nowrap; }
+.bitt-card.onboarding-top { display: grid; gap: 12px; padding: 16px; border-radius: 16px; background: #fff; color: #0a0c0f; }
+.bitt-card.onboarding-top--loading { min-height: 156px; background: var(--bg-loading, #242a33); }
+.onboarding-top__body { display: grid; grid-template-columns: minmax(0, 1fr) 72px; gap: 12px; }
+.onboarding-top__body h2 { margin: 0 0 4px; font: 400 20px/28px "Martian Grotesk", var(--font-body); }
+.onboarding-top__tags { margin: 0; color: #919293; font-size: 14px; line-height: 20px; }
+.onboarding-top__tags .is-match { color: #0a0c0f; }
+.onboarding-top__map { display: grid; justify-items: center; gap: 4px; align-self: start; }
+.onboarding-top__map > svg { display: block; width: 64px; height: 52px; fill: currentColor; }
+.onboarding-top__ping { display: flex; align-items: center; gap: 4px; white-space: nowrap; font-size: 12px; line-height: 16px; }
+.onboarding-top__ping svg { width: 12px; height: 8px; fill: none; stroke: #16864a; stroke-width: 1.5px; stroke-linecap: round; }
+.onboarding-top__footer { display: flex; justify-content: space-between; gap: 8px; align-items: center; }
+.onboarding-top__match { display: flex; align-items: center; gap: 4px; font-size: 12px; line-height: 16px; }
+.onboarding-top__price { padding: 8px 12px; border-radius: 999px; background: #0a0c0f; color: #fff; font-size: 14px; line-height: 16px; white-space: nowrap; }
+.onboarding-recommendations__alternatives { margin-top: 24px; }
+.onboarding-recommendations__alternatives h2 { margin: 0 0 12px; font: 400 16px/24px "Martian Grotesk", var(--font-body); }
+.onboarding-recommendations__list { display: grid; gap: 8px; }
+.onboarding-recommendations__item-loading { min-height: 109px; }

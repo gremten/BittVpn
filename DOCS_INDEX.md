@@ -26,6 +26,7 @@ Read `/AGENTS.md` first. Every source entry below has an adjacent Markdown contr
 | `DotMorphIcon` | `src/components/ui/DotMorphIcon.js` | `src/components/ui/DotMorphIcon.md` |
 | `IconButton` | `src/components/ui/IconButton.js` | `src/components/ui/IconButton.md` |
 | `LegacyTabBar` | `src/components/ui/LegacyTabBar.js` | `src/components/ui/LegacyTabBar.md` |
+| `MatchDots` | `src/components/ui/MatchDots.js` | `src/components/ui/MatchDots.md` |
 | `LocationCard` | `src/components/ui/LocationCard.js` | `src/components/ui/LocationCard.md` |
 | `Navigator` | `src/components/ui/Navigator.js` | `src/components/ui/Navigator.md` |
 | `OrderStatus` | `src/components/ui/OrderStatus.js` | `src/components/ui/OrderStatus.md` |
@@ -63,13 +64,14 @@ Read `/AGENTS.md` first. Every source entry below has an adjacent Markdown contr
 | `HistoryScreen` | `src/screens/HistoryScreen/HistoryScreen.js` | `src/screens/HistoryScreen/HistoryScreen.md` |
 | `HistoryDetailScreen` | `src/screens/HistoryDetailScreen/HistoryDetailScreen.js` | `src/screens/HistoryDetailScreen/HistoryDetailScreen.md` |
 | `PaymentSimulationScreen` | `src/screens/PaymentSimulationScreen/PaymentSimulationScreen.js` | `src/screens/PaymentSimulationScreen/PaymentSimulationScreen.md` |
+| `OnboardingRecommendationsScreen` | `src/screens/OnboardingRecommendationsScreen/OnboardingRecommendationsScreen.js` | `src/screens/OnboardingRecommendationsScreen/OnboardingRecommendationsScreen.md` |
 | `IntroScreen` | `src/screens/IntroScreen/IntroScreen.js` | `src/screens/IntroScreen/IntroScreen.md` |
 | `MainScreen` | `src/screens/MainScreen/MainScreen.js` | `src/screens/MainScreen/MainScreen.md` |
 | `LocationsScreen` | `src/screens/LocationsScreen/LocationsScreen.js` | `src/screens/LocationsScreen/LocationsScreen.md` |
 | `ProfileScreen` | `src/screens/ProfileScreen/ProfileScreen.js` | `src/screens/ProfileScreen/ProfileScreen.md` |
 | `ReferralScreen` | `src/screens/ReferralScreen/ReferralScreen.js` | `src/screens/ReferralScreen/ReferralScreen.md` |
 
-Total documented component/screen sources: **64**.
+Total documented component/screen sources: **66**.
 - `src/utils/preloadAssets.md` — asynchronous lightweight visual-asset cache warmup and runtime asset policy.
 
 - `src/utils/appReadiness.md` — page-session custom-font readiness gate.

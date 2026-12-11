@@ -43,3 +43,5 @@
   .intro-screen--started .intro-screen__copy, .intro-screen--started .intro-screen__action { animation: none; opacity: 1; }
   .intro-screen--goals .intro-screen__skip, .intro-screen--goals .intro-screen__copy, .intro-screen--goals .intro-screen__action { animation: none; opacity: 0; visibility: hidden; }
 }
+
+.intro-screen__back { position: absolute; z-index: 2; top: calc(8px + var(--app-safe-top)); left: 16px; }

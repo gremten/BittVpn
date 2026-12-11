@@ -3,6 +3,7 @@ import { AppShell, AppToast } from './components/layout';
 import { Block, Card, Skeleton } from './components/ui';
 import MainScreen from './screens/MainScreen';
 import IntroScreen from './screens/IntroScreen';
+import OnboardingRecommendationsScreen from './screens/OnboardingRecommendationsScreen/OnboardingRecommendationsScreen';
 import LocationsScreen, { LOCATIONS_FIGMA_NODES, LOCATIONS_TABS } from './screens/LocationsScreen';
 import CountryScreen, { getCountryScreenFigmaNode } from './screens/CountryScreen';
 import CountrySpecificationsScreen from './screens/CountrySpecificationsScreen';
@@ -17,12 +18,17 @@ import {
   getLocation,
   LOCATIONS,
   PURCHASED_LOCATION_IDS,
+  ONBOARDING_LOCATIONS,
+  normalizeOnboardingGoals,
+  rankOnboardingLocations,
 } from './config/locations';
 import { getTelegramWebApp, isTelegramMiniApp, markTelegramReady } from './telegram';
 import { waitForAppFonts } from './utils/appReadiness';
 
 const SCREEN = Object.freeze({
   INTRO: 'intro',
+  ONBOARDING_MATCHING: 'onboarding-matching',
+  ONBOARDING_RECOMMENDATIONS: 'onboarding-recommendations',
   MAIN: 'main',
   LOCATIONS: 'locations',
   COUNTRY: 'country',
@@ -177,6 +183,7 @@ export default function App() {
     () => typeof document === 'undefined'
   );
   const [screenStack, setScreenStack] = useState([SCREEN.INTRO]);
+  const [onboardingGoals, setOnboardingGoals] = useState([]);
   const [selectedMonths, setSelectedMonths] = useState(1);
   const [locationsTab, setLocationsTab] = useState(LOCATIONS_TABS.PURCHASED);
   const [selectedLocationId, setSelectedLocationId] = useState(DEFAULT_LOCATION.id);
@@ -191,7 +198,14 @@ export default function App() {
   const nativeBackVisibleRef = useRef(null);
 
   const screen = screenStack[screenStack.length - 1] || SCREEN.MAIN;
-  const selectedLocation = useMemo(() => getLocation(selectedLocationId), [selectedLocationId]);
+  const inOnboarding = screenStack[0] === SCREEN.INTRO;
+  const isMatching = screen === SCREEN.ONBOARDING_MATCHING;
+  const onboardingResults = useMemo(() => rankOnboardingLocations(onboardingGoals), [onboardingGoals]);
+  const introVisible = screen === SCREEN.INTRO || isMatching;
+  const selectedLocation = useMemo(() => (
+    (inOnboarding && ONBOARDING_LOCATIONS.find(({ id }) => id === selectedLocationId))
+      || getLocation(selectedLocationId)
+  ), [inOnboarding, selectedLocationId]);
   const selectedDeviceCount = deviceCounts[selectedLocationId] ?? selectedLocation.deviceUsed ?? 0;
   const figmaNode = screen === SCREEN.HISTORY_DETAIL
     ? HISTORY_DETAIL_FIGMA_NODES[selectedHistoryOperation?.detailState || 'loading']
@@ -417,6 +431,20 @@ export default function App() {
     scrollToTop();
   }, []);
 
+  const startOnboardingMatching = useCallback((labels) => {
+    const goals = normalizeOnboardingGoals(labels);
+    if (!goals.length) return;
+    setOnboardingGoals(goals);
+    pushScreen(SCREEN.ONBOARDING_MATCHING);
+  }, [pushScreen]);
+
+  const finishOnboardingMatching = useCallback((labels) => {
+    if (!normalizeOnboardingGoals(labels).length) return;
+    setScreenStack((stack) => stack[stack.length - 1] === SCREEN.ONBOARDING_MATCHING
+      ? [...stack.slice(0, -1), SCREEN.ONBOARDING_RECOMMENDATIONS]
+      : stack);
+  }, []);
+
   const openCountry = useCallback((locationId) => {
     setSelectedLocationId(locationId);
     setSelectedMonths(1);
@@ -519,8 +547,22 @@ export default function App() {
         <AppLoadingScreen />
       ) : (
         <>
-      {screen === SCREEN.INTRO && (
-        <IntroScreen onSkip={goHome} onContinue={() => openLocations(LOCATIONS_TABS.AVAILABLE)} />
+      {inOnboarding && (
+        <div hidden={!introVisible}>
+          <IntroScreen
+            active={introVisible}
+            matching={isMatching}
+            restoredGoals={onboardingGoals}
+            resultsReady={onboardingResults.length > 0}
+            onSkip={goHome}
+            onMatching={startOnboardingMatching}
+            onContinue={finishOnboardingMatching}
+            onBack={goBack}
+          />
+        </div>
+      )}
+      {screen === SCREEN.ONBOARDING_RECOMMENDATIONS && (
+        <OnboardingRecommendationsScreen locations={onboardingResults} onBack={goBack} onOpenCountry={openCountry} />
       )}
       {screen === SCREEN.MAIN && (
         <MainScreen

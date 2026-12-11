@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import './HistoryDetailScreen.css';
 import { AppTabBar, Block, Button, OrderStatus } from '../../components/ui';
 import { DetailRow } from '../../components/ui/internal';
@@ -130,13 +130,7 @@ function formatCountdown(seconds) {
 }
 
 function usePaymentCountdown(operation, enabled) {
-  const countdownKey = useMemo(() => getPaymentCountdownKey(operation), [
-    operation?.paymentId,
-    operation?.groupId,
-    operation?.date,
-    operation?.title,
-    operation?.price,
-  ]);
+  const countdownKey = getPaymentCountdownKey(operation);
 
   const [remainingSeconds, setRemainingSeconds] = useState(PAYMENT_COUNTDOWN_SECONDS);
 

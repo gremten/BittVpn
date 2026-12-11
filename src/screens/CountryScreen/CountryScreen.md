@@ -94,3 +94,5 @@ Device deletion success remains in-screen BottomSheet state inside `PurchasedDev
 ## Shared bottom surfaces
 
 Country does not own AppTabBar/BottomSheet outer geometry. Purchase, renewal and device-selection reuse the shared shells; only inner button/content styling may vary. Country keeps its established screen-owned bottom content reserve (`purchase-tabbar-height + content-tabbar-gap + app-safe-bottom`).
+
+Onboarding opens the existing available CountryScreen with the selected offer. Its price and ping follow the onboarding catalog. The duration sheet remains a separate action on the detail screen.

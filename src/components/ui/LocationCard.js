@@ -16,6 +16,7 @@ function LocationCard({
   limited = false,
   tags = [],
   disabled = false,
+  recommendation,
   onClick,
   className,
 }) {
@@ -25,13 +26,14 @@ function LocationCard({
   return (
     <Card
       state={state === 'loading' ? 'loading' : 'default'}
-      className={join('bitt-location-card', `bitt-location-card--${visualState}`, className)}
+      className={join('bitt-location-card', `bitt-location-card--${visualState}`, recommendation && 'bitt-location-card--recommendation', className)}
       onClick={disabled ? undefined : onClick}
       data-figma-node="5941:18084"
     >
       {state !== 'loading' && (
         <LocationCardData
-          state={isPurchased ? 'current' : 'available'}
+          state={recommendation ? 'recommendation' : isPurchased ? 'current' : 'available'}
+          recommendation={recommendation}
           code={code}
           title={title}
           description={description}

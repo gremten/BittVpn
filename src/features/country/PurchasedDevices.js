@@ -342,7 +342,7 @@ export default function PurchasedDevices({
 }) {
   const initialDevices = useMemo(
     () => buildDeviceTemplates(location, location.deviceUsed),
-    [location.code, location.deviceUsed, location.id],
+    [location],
   );
   const [deletedIds, setDeletedIds] = useState(() => readDeletedDeviceIds(location, deviceCount));
   const [selectedIds, setSelectedIds] = useState(() => new Set());

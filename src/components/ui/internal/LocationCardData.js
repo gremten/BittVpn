@@ -1,4 +1,5 @@
 import Button from '../Button';
+import MatchDots from '../MatchDots';
 import Ping from './Ping';
 
 function CountryIdentity({ code, title, children }) {
@@ -74,7 +75,47 @@ function AvailableLocationData({ code, title, description, price, ping, tags, di
   );
 }
 
+function RecommendationLocationData({ code, title, price, ping, recommendation, disabled }) {
+  const { tags, matchedTags, totalGoals, matchCount, matchPercent } = recommendation;
+  const orderedTags = disabled ? tags : [...matchedTags, ...tags.filter((tag) => !matchedTags.includes(tag))];
+  return (
+    <>
+      <div className="bitt-location-card__top">
+        <CountryIdentity code={code} title={title}>
+          <div className="bitt-location-card__recommendation-tags">
+            {orderedTags.map((tag, index) => (
+              <span key={tag} className={!disabled && matchedTags.includes(tag) ? 'is-match' : undefined}>
+                {index === 0 ? tag[0].toUpperCase() + tag.slice(1) : tag}{index < orderedTags.length - 1 ? ', ' : ''}
+              </span>
+            ))}
+          </div>
+        </CountryIdentity>
+        {disabled ? (
+          <Button size="small" state="disabled" className="bitt-location-card__price">{price} ₽</Button>
+        ) : (
+          <span className="bitt-button bitt-button--small bitt-button--circle bitt-button--primary bitt-button--accent bitt-location-card__price">
+            <span className="bitt-button__label">{price} ₽</span>
+          </span>
+        )}
+      </div>
+      <div className="bitt-location-card__available-bottom">
+        <span className="bitt-location-card__divider" aria-hidden="true" />
+        <div className="bitt-location-card__bar">
+          {disabled ? 'Временно на техработах' : (
+            <>
+              <MatchDots total={totalGoals} filled={matchCount} />
+              {matchCount > 0 && <><span>{matchPercent}% метч</span><span aria-hidden="true">•</span></>}
+              <span>{ping ?? '—'} мс</span>
+            </>
+          )}
+        </div>
+      </div>
+    </>
+  );
+}
+
 export default function LocationCardData({ state = 'available', ...props }) {
+  if (state === 'recommendation') return <RecommendationLocationData {...props} />;
   if (state === 'current') return <CurrentLocationData {...props} />;
   return <AvailableLocationData {...props} tags={props.tags || []} />;
 }

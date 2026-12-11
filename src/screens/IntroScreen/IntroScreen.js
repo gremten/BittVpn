@@ -1,8 +1,8 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { AppTabBar, Button } from '../../components/ui';
 import './IntroScreen.css';
 
-export default function IntroScreen({ onSkip, onContinue }) {
+export default function IntroScreen({ onSkip, onContinue, onMatching, onBack, matching, active, restoredGoals, resultsReady }) {
   const frameRef = useRef(null);
   const sectionRef = useRef(null);
   const [started, setStarted] = useState(false);
@@ -16,12 +16,24 @@ export default function IntroScreen({ onSkip, onContinue }) {
   // The renderer lives in its own document, so it cannot read the app safe-area variable: send it as pixels.
   const postInsets = useCallback(() => {
     const probe = document.createElement('div');
-    probe.style.cssText = 'position:absolute;visibility:hidden;pointer-events:none;padding-top:var(--app-safe-top,0px)';
+    probe.style.cssText = 'position:absolute;visibility:hidden;pointer-events:none;padding-top:var(--app-safe-top,0px);padding-bottom:var(--app-safe-bottom,0px)';
     sectionRef.current?.appendChild(probe);
-    const top = parseFloat(window.getComputedStyle(probe).paddingTop) || 0;
+    const insets = window.getComputedStyle(probe);
+    const top = parseFloat(insets.paddingTop) || 0;
+    const bottom = parseFloat(insets.paddingBottom) || 0;
     probe.remove();
-    post({ type: 'bitt-intro-insets', top });
+    post({ type: 'bitt-intro-insets', top, bottom });
   }, [post]);
+
+  useLayoutEffect(() => {
+    if (!active || matching || !restoredGoals.length) return;
+    postInsets();
+    post({ type: 'bitt-intro-goals-restore', goals: restoredGoals });
+  }, [active, matching, post, postInsets, restoredGoals]);
+
+  useEffect(() => {
+    if (matching && resultsReady) post({ type: 'bitt-intro-matching-ready' });
+  }, [matching, post, resultsReady]);
 
   useEffect(() => {
     const handleMessage = (event) => {
@@ -31,8 +43,8 @@ export default function IntroScreen({ onSkip, onContinue }) {
         setRendererReady(true);
         postInsets();
       }
-      // «Подобрать» in the goals stage: goals are not stored yet, the flow continues as «Начать путешествие» did.
-      if (event.data?.type === 'bitt-intro-goals-submit') onContinue();
+      if (event.data?.type === 'bitt-intro-matching') onMatching(event.data.goals);
+      if (event.data?.type === 'bitt-intro-goals-submit') onContinue(event.data.goals);
     };
     window.addEventListener('message', handleMessage);
     window.addEventListener('resize', postInsets);
@@ -43,11 +55,11 @@ export default function IntroScreen({ onSkip, onContinue }) {
       window.removeEventListener('resize', postInsets);
       window.clearTimeout(fallback);
     };
-  }, [onContinue, postInsets]);
+  }, [onContinue, onMatching, postInsets]);
 
   const handleStart = () => {
     // Without the renderer there is no goals stage: keep the previous behaviour.
-    if (!rendererReady) { onContinue(); return; }
+    if (!rendererReady) { onSkip(); return; }
     post({ type: 'bitt-intro-goals-start' });
     setGoals(true);
   };
@@ -58,10 +70,15 @@ export default function IntroScreen({ onSkip, onContinue }) {
       className={`intro-screen${started ? ' intro-screen--started' : ''}${goals ? ' intro-screen--goals' : ''}`}
       aria-label="Знакомство с BittVPN"
     >
+      {matching && (
+        <Button className="intro-screen__back" size="small" type="ghost" color="none" onClick={onBack}>
+          ‹ Назад
+        </Button>
+      )}
       <iframe
         ref={frameRef}
         className="intro-screen__planet"
-        src={`${process.env.PUBLIC_URL}/intro/planet.html`}
+        src={`${process.env.PUBLIC_URL}/intro/planet.html?v=onboarding-20261211`}
         title={goals ? 'Для чего тебе нужен ВПН?' : ''}
         aria-hidden={goals ? undefined : 'true'}
         tabIndex={goals ? 0 : -1}

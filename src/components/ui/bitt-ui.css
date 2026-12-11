@@ -1164,3 +1164,17 @@ html.is-desktop-runtime .bitt-app-tabbar--hidden {
   object-fit:contain;
 }
 
+
+/* Onboarding recommendation variant of the shared location card. */
+.bitt-card.bitt-location-card--recommendation { display: flex; flex-direction: column; gap: 12px; height: auto; min-height: 0; padding: 12px; border-radius: 16px; }
+.bitt-location-card--recommendation .bitt-location-card__top,
+.bitt-location-card--recommendation .bitt-location-card__country { align-items: center; }
+.bitt-location-card--recommendation .bitt-location-card__top { gap: 12px; }
+.bitt-location-card--recommendation .bitt-location-card__bar { align-items: center; }
+.bitt-location-card--recommendation.bitt-location-card--disabled { opacity: .5; }
+.bitt-location-card__recommendation-tags { color: var(--text-secondary); font-size: 12px; line-height: 16px; }
+.bitt-location-card__recommendation-tags .is-match { color: #fff; }
+.bitt-match-dots { display: inline-flex; align-items: center; gap: 4px; color: #fff; }
+.bitt-match-dots--inverted { color: #0a0c0f; }
+.bitt-match-dots i { width: 5px; height: 5px; border-radius: 50%; background: currentColor; opacity: .24; }
+.bitt-match-dots i.is-filled { opacity: 1; }

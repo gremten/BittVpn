@@ -69,3 +69,5 @@ If `LocationCard.js` changes in layout, behavior, props, states, assets, timing,
 - The lower metadata wrapper starts 52 px from the content left edge.
 - Its separator uses the Figma spaced dash/dot rhythm, implemented as **2 px mark + 2 px gap** at border/primary 20%. Do not use browser `border-style:dotted`: WebView/browser dotted borders render much denser and visually turn into a near-solid line.
 - Separator → metadata-bar gap is 8 px.
+
+The optional `recommendation` prop enables the onboarding layout. It carries tags, matched tags and counts. The entire available card is one action and the price is its visual label. Maintenance uses the disabled state and a disabled price control.

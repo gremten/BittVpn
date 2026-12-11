@@ -59,7 +59,7 @@ body.tuning canvas { cursor: grab; touch-action: none; }
 /* ---- стадия «цели» (правка 15); значения — Figma 4845:2761 ---- */
 .goals { position: absolute; inset: 0; pointer-events: none; visibility: hidden; }
 .goals.on { visibility: visible; }
-.goals__head { position: absolute; left: 20px; right: 20px; text-align: center; }
+.goals__head { position: absolute; left: 16px; right: 16px; text-align: center; }
 .goals__title { font-family: "Martian Heading", sans-serif; font-weight: 400; font-size: 20px; line-height: 28px; color: #fff; opacity: 0; will-change: transform, opacity; }
 .goals__sub { margin-top: 8px; font: 400 16px/20px "Golos UI", sans-serif; color: rgba(255,255,255,.5); opacity: 0; will-change: transform, opacity; }
 .chip { position: absolute; left: 0; top: 0; height: 44px; padding: 12px 16px; border: 0; border-radius: 16px; background: #13171d; color: #fff; font: 400 16px/20px "Golos UI", sans-serif; white-space: nowrap; cursor: pointer;
@@ -75,9 +75,73 @@ body.tuning canvas { cursor: grab; touch-action: none; }
 .goals__btn { position: absolute; left: 20px; right: 20px; bottom: max(54px, calc(20px + var(--safe-bottom))); height: 56px; padding: 14px 16px; border: 0; border-radius: 999px; /* как нижние кнопки заставки: 34 + 20 или 20 + safe */
   background: #2D3138; color: #9499A1; font: 400 16px/20px "Golos UI", sans-serif; opacity: 0; will-change: transform, opacity; cursor: default; }
 .goals__btn { transition: background-color .18s cubic-bezier(.25,0,.1,1), color .18s cubic-bezier(.25,0,.1,1), transform .12s cubic-bezier(.25,0,.1,1); }
-.goals__btn.ready { background: #fff; color: #0A0C0F; cursor: pointer; pointer-events: auto; } /* включена: выбрано 3–4 цели; вид как primary Button дизайн-системы (первый экран Figma 4845:2704, bg/action/primary) */
+.goals__btn.ready { background: #fff; color: #0A0C0F; cursor: pointer; pointer-events: auto; }
 .goals__btn.ready.pressed { transform: scale(0.985); }
 .goals.live .chip.live { pointer-events: auto; }
+.goals.live .chip.locked, .goals.matching .chip { pointer-events: none; }
+/* ---- стадия «подбор локации» (схождение выбранных чипов → 4×4 dot-matrix) ---- */
+.goals.matching .goals__head { opacity: 0 !important; transform: translateY(-10px) !important; transition: opacity .18s ease, transform .18s cubic-bezier(.2,0,0,1); }
+.goals.matching .goals__btn { opacity: 0 !important; transform: translateY(16px) !important; pointer-events: none; transition: opacity .18s ease, transform .18s cubic-bezier(.2,0,0,1); }
+.chip.implode-out { opacity: 0 !important; transform: scale(0.92) !important; pointer-events: none !important; transition: opacity .18s ease, transform .18s ease !important; }
+.chip.implode-in { opacity: 0 !important; transform: translate3d(var(--dx, 0px), var(--dy, 0px), 0) scale(0.18) !important; pointer-events: none !important; transition: transform var(--implode-time, 180ms) cubic-bezier(.4,0,.2,1), opacity var(--implode-time, 180ms) ease-in !important; transition-delay: var(--implode-delay, 0ms) !important; }
+.goals-matching { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; padding: 0 16px; pointer-events: none; opacity: 0; transform: scale(0.86); transition: opacity .28s cubic-bezier(.2,0,0,1), transform .34s cubic-bezier(.2,0,0,1); }
+.goals-matching[hidden] { display: none; }
+.goals-matching.show { opacity: 1; transform: scale(1); }
+.goals-matching__title { font-family: "Martian Heading", sans-serif; font-weight: 400; font-size: 20px; line-height: 28px; color: #fff; text-align: center; transition: opacity .2s ease; }
+.goals-matching__title.swap { opacity: 0; }
+.dot-matrix {
+  --dot-matrix-dot: 8px;
+  --dot-matrix-gap: 6px;
+  --dot-matrix-radius: 50%;
+  --dot-matrix-base: rgba(255, 255, 255, 0.16);
+  --dot-matrix-active: #FFFFFF;
+  --dot-matrix-cycle: 1100ms;
+  --dot-matrix-ease: ease-in-out;
+  display: inline-grid;
+  grid-template-columns: repeat(4, var(--dot-matrix-dot));
+  grid-auto-rows: var(--dot-matrix-dot);
+  gap: var(--dot-matrix-gap);
+  vertical-align: middle;
+}
+.dot-matrix i {
+  --dot-matrix-d: 0;
+  display: block;
+  border-radius: var(--dot-matrix-radius);
+  background: var(--dot-matrix-base);
+  animation: dot-matrix-blink var(--dot-matrix-cycle) var(--dot-matrix-ease) infinite;
+  animation-delay: calc((var(--dot-matrix-d) - 1) * var(--dot-matrix-cycle));
+  animation-play-state: paused;
+}
+.goals-matching.show .dot-matrix i { animation-play-state: running; }
+.dot-matrix[data-rounded] i:is(:nth-child(1), :nth-child(4), :nth-child(13), :nth-child(16)) { visibility: hidden; animation-name: none; }
+@keyframes dot-matrix-blink {
+  0%, 45%, 100% { background-color: var(--dot-matrix-base); transform: scale(1); }
+  15% { background-color: var(--dot-matrix-active); transform: scale(1.12); }
+}
+.dot-matrix[data-variant="scan"] i:nth-child(4n + 2) { --dot-matrix-d: 0.1; }
+.dot-matrix[data-variant="scan"] i:nth-child(4n + 3) { --dot-matrix-d: 0.2; }
+.dot-matrix[data-variant="scan"] i:nth-child(4n + 4) { --dot-matrix-d: 0.3; }
+.dot-matrix[data-variant="twinkle"] i:nth-child(1) { --dot-matrix-d: 0.4375; }
+.dot-matrix[data-variant="twinkle"] i:nth-child(2) { --dot-matrix-d: 0.125; }
+.dot-matrix[data-variant="twinkle"] i:nth-child(3) { --dot-matrix-d: 0.6875; }
+.dot-matrix[data-variant="twinkle"] i:nth-child(4) { --dot-matrix-d: 0.3125; }
+.dot-matrix[data-variant="twinkle"] i:nth-child(5) { --dot-matrix-d: 0.875; }
+.dot-matrix[data-variant="twinkle"] i:nth-child(6) { --dot-matrix-d: 0.5625; }
+.dot-matrix[data-variant="twinkle"] i:nth-child(8) { --dot-matrix-d: 0.75; }
+.dot-matrix[data-variant="twinkle"] i:nth-child(9) { --dot-matrix-d: 0.1875; }
+.dot-matrix[data-variant="twinkle"] i:nth-child(10) { --dot-matrix-d: 0.9375; }
+.dot-matrix[data-variant="twinkle"] i:nth-child(11) { --dot-matrix-d: 0.375; }
+.dot-matrix[data-variant="twinkle"] i:nth-child(12) { --dot-matrix-d: 0.625; }
+.dot-matrix[data-variant="twinkle"] i:nth-child(13) { --dot-matrix-d: 0.8125; }
+.dot-matrix[data-variant="twinkle"] i:nth-child(14) { --dot-matrix-d: 0.0625; }
+.dot-matrix[data-variant="twinkle"] i:nth-child(15) { --dot-matrix-d: 0.5; }
+.dot-matrix[data-variant="twinkle"] i:nth-child(16) { --dot-matrix-d: 0.25; }
+.dot-matrix[data-variant="pulse"] i { --dot-matrix-d: 0.16; }
+.dot-matrix[data-variant="pulse"] i:is(:nth-child(6), :nth-child(7), :nth-child(10), :nth-child(11)) { --dot-matrix-d: 0; }
+@media (prefers-reduced-motion: reduce) {
+  .dot-matrix i { animation: none !important; }
+  .dot-matrix i:nth-child(odd) { background: var(--dot-matrix-active); }
+}
 </style>
 </head>
 <body>
@@ -100,6 +164,10 @@ body.tuning canvas { cursor: grab; touch-action: none; }
     </div>
     <div id="gChips"></div>
     <button class="goals__btn" id="gBtn" type="button" disabled></button>
+    <div class="goals-matching" id="gMatch" aria-live="polite" hidden>
+      <p class="goals-matching__title" id="gMatchTitle">Подбираем лучшую локацию</p>
+      <span class="dot-matrix" id="gMatrix" data-variant="pulse" role="status" aria-label="Подбираем лучшую локацию"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
+    </div>
   </div>
 </div>
 <button class="btn btn--secondary skip-top" id="btnSkip" type="button">Пропустить</button>
@@ -353,13 +421,13 @@ const SETTINGS = {
     },
     maxSelected: 4,                    // «Можешь выбрать до 4 целей»; на лимите остальные чипы неактивны (решение автора, ЖР §73)
     lockedOpacity: 0.4,
-    minSelected: 3,                    // решение автора: кнопка включена при 3–4 выбранных целях, при 0–2 отключена
+    minSelected: 1,
     texts: { title: 'Для чего тебе нужен ВПН?', sub: 'Можешь выбрать до 4 целей', button: 'Выбери хотя бы одну цель', buttonReady: 'Подобрать' }, // button — текст отключённой кнопки из Figma 4845:2761 как есть
-    rows: [                            // чипы как в Figma (повторы «Шоппинг», «Низкий пинг», «Нейросети» — рабочий текст макета)
+    rows: [
       ['Сервисы РФ', 'Звонки', 'Шоппинг'],
       ['Низкий пинг', 'Нейросети'],
-      ['Стриминг', 'Билеты', 'Шоппинг'],
-      ['Низкий пинг', 'Нейросети'],
+      ['Стриминг', 'Билеты', 'Соцсети'],
+      ['Подписки', 'YouTube'],
     ],
   },
 };
@@ -573,10 +641,11 @@ function syncChips() {
   chipEls.forEach((c, i) => {
     const on = selected.has(i), lock = full && !on;
     c.el.classList.toggle('on', on); c.el.classList.toggle('locked', lock);
-    c.el.setAttribute('aria-pressed', on ? 'true' : 'false'); if (lock) c.el.setAttribute('aria-disabled', 'true'); else c.el.removeAttribute('aria-disabled');
+    c.el.setAttribute('aria-pressed', String(on));
+    c.el.disabled = lock || matchingActive;
   });
 }
-// Кнопка внизу: включена при 3–4 выбранных целях (решение автора), иначе disabled с текстом из Figma.
+// Кнопка доступна при выборе от одной до четырёх целей.
 function syncBtn() {
   const ok = selected.size >= G.minSelected && selected.size <= G.maxSelected;
   gBtn.disabled = !ok; gBtn.classList.toggle('ready', ok); gBtn.textContent = ok ? G.texts.buttonReady : G.texts.button;
@@ -586,7 +655,7 @@ syncBtn();
 ['pointerup', 'pointerleave', 'pointercancel'].forEach(e => gBtn.addEventListener(e, () => gBtn.classList.remove('pressed')));
 chipEls.forEach((c, i) => {
   c.el.addEventListener('click', () => {
-    if (!c.el.classList.contains('live')) return;
+    if (matchingActive || !c.el.classList.contains('live')) return;
     if (selected.has(i)) selected.delete(i);
     else if (selected.size < G.maxSelected) selected.add(i);
     else return;
@@ -595,11 +664,83 @@ chipEls.forEach((c, i) => {
   c.el.addEventListener('pointerdown', () => { if (!c.el.classList.contains('locked')) c.el.classList.add('pressed'); });
   ['pointerup', 'pointerleave', 'pointercancel'].forEach(e => c.el.addEventListener(e, () => c.el.classList.remove('pressed')));
 });
-gBtn.addEventListener('click', () => { // «Подобрать» (включена при 3–4 целях): приложение получает выбранные цели
-  if (gBtn.disabled) return;
-  try { window.parent.postMessage({ type: 'bitt-intro-goals-submit', goals: [...selected].map(i => chipEls[i].label) }, location.origin); } catch (e) {}
+const gMatch = document.getElementById('gMatch'), gMatchTitle = document.getElementById('gMatchTitle'), gMatrix = document.getElementById('gMatrix');
+let matchingActive = false;
+const matchTimers = [];
+let matchingStartedAt = 0;
+let finishWhenReady = null;
+function clearMatchTimers() { while (matchTimers.length) clearTimeout(matchTimers.pop()); }
+function startMatchingTransition() {
+  if (matchingActive) return;
+  matchingActive = true;
+  matchingStartedAt = performance.now();
+  clearMatchTimers();
+  const pickedGoals = [...selected].map(i => chipEls[i].label);
+  window.parent.postMessage({ type: 'bitt-intro-matching', goals: pickedGoals }, location.origin);
+  const finish = () => {
+    if (!matchingActive || !finishWhenReady) return;
+    finishWhenReady = null;
+    clearMatchTimers();
+    try { window.parent.postMessage({ type: 'bitt-intro-goals-submit', goals: pickedGoals }, location.origin); } catch (e) {}
+  };
+  finishWhenReady = finish;
+  if (REDUCED) return;
+
+  gRoot.classList.add('matching');
+  gBtn.disabled = true;
+  // Центр схождения чипов (чуть ниже подписи «Подбираем лучшую локацию»)
+  const targetX = W / 2;
+  const targetY = H / 2 + 22;
+  let selIdx = 0;
+  chipEls.forEach((c, i) => {
+    c.el.classList.remove('pressed');
+    c.el.disabled = true;
+    if (selected.has(i)) {
+      c.el.style.setProperty('--dx', (targetX - c.cx).toFixed(1) + 'px');
+      c.el.style.setProperty('--dy', (targetY - c.cy).toFixed(1) + 'px');
+      const delay = selIdx++ * 25;
+      c.el.style.setProperty('--implode-delay', delay + 'ms');
+      c.el.style.setProperty('--implode-time', (180 - delay) + 'ms');
+      c.el.classList.add('implode-in');
+    } else {
+      c.el.classList.add('implode-out');
+    }
+  });
+
+  // В момент схождения чипов из центра зажигается 4×4 dot-matrix (pulse → twinkle)
+  gMatchTitle.textContent = 'Подбираем лучшую локацию';
+  gMatchTitle.classList.remove('swap');
+  gMatrix.setAttribute('data-variant', 'pulse');
+  gMatch.hidden = false;
+  matchTimers.push(setTimeout(() => { gMatch.classList.add('show'); }, 180));
+  matchTimers.push(setTimeout(() => { gMatrix.setAttribute('data-variant', 'twinkle'); }, 720));
+  matchTimers.push(setTimeout(() => {
+    gMatchTitle.classList.add('swap');
+    matchTimers.push(setTimeout(() => {
+      gMatchTitle.textContent = 'Проверяем пинг и доступность';
+      gMatchTitle.classList.remove('swap');
+    }, 200));
+  }, 1300));
+  matchTimers.push(setTimeout(finish, 2000));
+}
+gBtn.addEventListener('click', () => { // «Подобрать»: схождение выбранных чипов → dot-matrix → передача целей
+  if (gBtn.disabled || matchingActive) return;
+  startMatchingTransition();
 });
-function goalsReset() { selected.clear(); syncChips(); syncBtn(); goalsStopped = false; }
+function resetMatching() {
+  clearMatchTimers(); matchingActive = false;
+  finishWhenReady = null;
+  gRoot.classList.remove('matching');
+  if (gMatch) { gMatch.classList.remove('show'); gMatch.hidden = true; }
+  chipEls.forEach(({ el }) => {
+    el.classList.remove('implode-in', 'implode-out');
+    ['--implode-delay', '--implode-time', '--dx', '--dy'].forEach(prop => el.style.removeProperty(prop));
+  });
+}
+function goalsReset() {
+  resetMatching();
+  selected.clear(); syncChips(); syncBtn(); goalsStopped = false;
+}
 const GL = { chipOf: null, rho: null, zoom: 0 }; // выбор точек планеты под чипы, пересчитывается в layout()
 const GTR = []; // следы точек-чипов последнего кадра (для покадровой проверки)
 const CF = new Float32Array(chipEls.length);
@@ -1403,8 +1544,21 @@ window.addEventListener('message', e => {
   if (e.origin !== location.origin || e.source !== window.parent) return;
   const d = e.data || {};
   if (d.type === 'bitt-intro-goals-start') startGoals();
+  if (d.type === 'bitt-intro-matching-ready' && finishWhenReady) {
+    if (REDUCED) finishWhenReady();
+    else matchTimers.push(setTimeout(finishWhenReady, Math.max(0, 1200 - (performance.now() - matchingStartedAt))));
+  }
+  if (d.type === 'bitt-intro-goals-restore' && isFinite(GT.start) && Array.isArray(d.goals)) {
+    resetMatching();
+    selected.clear();
+    chipEls.forEach(({ label }, i) => { if (d.goals.includes(label)) selected.add(i); });
+    syncChips(); syncBtn();
+    gBtn.focus({ preventScroll: true });
+  }
   if (d.type === 'bitt-intro-insets') { // верхняя безопасная зона приложения (шапка Telegram) для заголовка стадии
-    document.documentElement.style.setProperty('--safe-top', (+d.top || 0) + 'px'); resize();
+    document.documentElement.style.setProperty('--safe-top', (+d.top || 0) + 'px');
+    document.documentElement.style.setProperty('--safe-bottom', (+d.bottom || 0) + 'px');
+    resize();
     if (goalsStopped || REDUCED) render(window.__lastT ?? T.end);
   }
 });

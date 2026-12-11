@@ -118,7 +118,6 @@ export default function MainScreen({
   onNotify,
   activeToastIds,
 }) {
-  const russia = LOCATIONS[LOCATION_IDS.RUSSIA];
   const japan = LOCATIONS[LOCATION_IDS.JAPAN];
   const purchasedLocations = PURCHASED_LOCATION_IDS.map((id) => LOCATIONS[id]);
   const availableLocations = AVAILABLE_LOCATION_IDS.map((id) => LOCATIONS[id]);

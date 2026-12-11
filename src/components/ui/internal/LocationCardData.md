@@ -47,3 +47,5 @@ If `LocationCardData.js` changes in layout, behavior, props, states, assets, tim
 - Price Button is top-aligned within the 44 px top row.
 - Bottom wrapper has 52 px left padding, then a 1 px separator, then 8 px to the 12/16 metadata bar.
 - Separator rhythm is 2 px visible segment / 2 px transparent gap at `rgba(233,240,243,.2)`; never replace it with native CSS `dotted` border.
+
+The recommendation state uses CountryIdentity and the shared divider. Its tags wrap above the metadata, with matches first. Cards on maintenance replace the metadata with the availability message.

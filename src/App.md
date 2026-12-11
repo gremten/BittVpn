@@ -109,3 +109,7 @@ with `loading 6532:50286` as the loading fallback.
 - That checkout-generated waiting state is intentionally visible for **3000 ms**, then App mutates the same operation to `detailState='success'`; `HistoryDetailScreen` switches in place to existing Figma state `6128:23400` / `Оплачено` and handles the 450 ms timer → check/content transition locally, without a duplicate result screen.
 - Back while the 3-second waiting state is still active returns to Checkout and cancels the pending success transition. `Продолжить оплату` can also replace waiting with the simulation again while the draft exists.
 - Back from the checkout-generated `success` result is a terminal flow action: App clears the transient payment draft/selected operation and resets the internal stack directly to `SCREEN.MAIN`.
+
+## Onboarding recommendations
+
+App owns the goals and ranks the offers. The matching stack entry is replaced by recommendations when the iframe submits the goals. Both matching and recommendations pop to the still-mounted intro; its same-origin restore message reinstates the goals. Country details use the selected onboarding offer while this stack is active.
