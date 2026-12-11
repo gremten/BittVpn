@@ -741,8 +741,9 @@ async function animateMatchingChips(selectedIndices, isCurrent, onSnakeVisible) 
   selectedParts.forEach(({ point, order }) => {
     const frames = Array.from({ length: snakePath.length + 1 }, (_, step) => ({
       transform: pointTransform(points[snakePath[(order + step) % snakePath.length]]),
+      easing: "steps(1, end)",
     }));
-    snakeAnimations.push(animateMatch(point, frames, { duration: 1420, iterations: Infinity, easing: "cubic-bezier(.34,.12,.54,1)" }));
+    snakeAnimations.push(animateMatch(point, frames, { duration: 1420, iterations: Infinity, easing: "linear" }));
   });
   matchTimers.push(setTimeout(onSnakeVisible, 535));
 }
@@ -757,28 +758,11 @@ function startMatchingTransition() {
   let motionReady = REDUCED || typeof gMatrix.animate !== "function";
   const isCurrent = () => matchingActive && finishWhenReady === ready;
   let exiting = false;
-  async function stopSnakeAtCell() {
-    if (!snakeAnimations.length) return;
-    const reference = snakeAnimations[0];
-    const time = Number(reference.currentTime) || 0;
-    const cycle = 1420;
-    const progress = reference.effect.getComputedTiming().progress;
-    if (progress == null) return;
-    const target = Math.min(1, Math.ceil((progress + 0.00001) * snakePath.length) / snakePath.length);
-    const bezier = (t, a, b) => 3 * (1-t) ** 2 * t * a + 3 * (1-t) * t * t * b + t ** 3;
-    let low = 0, high = 1;
-    for (let i = 0; i < 32; i++) { const mid = (low + high) / 2; if (bezier(mid, .12, 1) < target) low = mid; else high = mid; }
-    const targetTime = (Math.floor(time / cycle) + bezier((low + high) / 2, .34, .54)) * cycle;
-    snakeAnimations.forEach(animation => animation.effect.updateTiming({ iterations: targetTime / cycle }));
-    await Promise.allSettled(snakeAnimations.map(animation => animation.finished));
-  }
   async function submitIfReady() {
     if (exiting || !isCurrent() || !resultsReady || !motionReady || !minimumElapsed) return;
     exiting = true;
     clearMatchTimers();
     if (!REDUCED && matchAnimations.length) {
-      await stopSnakeAtCell();
-      if (!isCurrent()) return;
       matchAnimations.forEach(animation => animation.pause());
       const matrix = gMatrix.getBoundingClientRect();
       const cx = matrix.left + matrix.width / 2;

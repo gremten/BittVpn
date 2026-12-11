@@ -29,3 +29,5 @@ The Skip button appears with the main welcome action at 2350 ms, and is unreacha
 The goal heading, subtitle and fixed action start together and use the same 300 ms curve. Matching waits at least 2 seconds and for results; reduced motion waits for results without artificial delay.
 
 After the result and minimum time are ready, the snake completes its current step to an exact matrix cell before the 300 ms exit. Cancellation stops pending animations. Reduced motion skips the wait.
+
+The snake uses discrete cell steps without interpolating positions. At completion its current frame is already aligned to the matrix, then the 300 ms exit starts.
