@@ -23,3 +23,5 @@ Source of truth for the stage (timeline, curves, values): `research/intro_animat
 The planet can be spun before «Начать путешествие». Dots exist all over the planet (land brighter, ocean darker), so nothing is turned back: at the press the renderer takes the current orientation, stops inertia/idle rotation and picks the site for the ten dots near the disc centre where there are more bright (land) dots. Performance notes: the reveal curve is not solved per dot per frame, the dot loop is skipped once the planet has faded, and on slow devices the canvas resolution is lowered during the stage (see `applyDpr` in `public/intro/planet.html`).
 
 Matching cancellation uses Telegram BackButton in the Mini App. The intro renders its web back control only when App supplies it as a fallback.
+
+The Skip button appears with the main welcome action at 2350 ms, and is unreachable before then. The disabled goal action uses bittos mapped tokens bg/action/disabled (neutral #0A0C0F at 40%) and text/action/disabled (#919293), resolved from the current Figma variables.

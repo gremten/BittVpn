@@ -16,6 +16,9 @@
   position: absolute; z-index: 2; top: calc(8px + var(--app-safe-top));
   right: calc(20px + var(--app-safe-right)); padding-inline: 0; min-width: 0;
 }
+.intro-screen__skip.bitt-button { opacity: 0; visibility: hidden; pointer-events: none; }
+.intro-screen--started:not(.intro-screen--goals) .intro-screen__skip.bitt-button { visibility: visible; pointer-events: auto; transition: visibility 0s linear 2350ms; animation: intro-fade 350ms cubic-bezier(.25,0,.1,1) 2350ms both; }
+.intro-screen__goal-button.bitt-button:disabled { background: rgba(10,12,15,.4) !important; color: #919293 !important; }
 .intro-screen__skip .bitt-button__label { padding-inline: 0; }
 .intro-screen__copy {
   position: absolute; left: 20px; right: 20px;
@@ -40,7 +43,8 @@
 .intro-screen--goals .intro-screen__skip { visibility: hidden; transition: visibility 0s linear var(--screen-fade-out-duration); }
 @keyframes intro-fade-out { from { opacity: 1; } to { opacity: 0; visibility: hidden; } }
 @media (prefers-reduced-motion: reduce) {
-  .intro-screen--started .intro-screen__copy, .intro-screen--started .intro-screen__action { animation: none; opacity: 1; }
+  .intro-screen--started:not(.intro-screen--goals) .intro-screen__skip.bitt-button { transition: none; }
+  .intro-screen--started .intro-screen__copy, .intro-screen--started .intro-screen__action, .intro-screen--started:not(.intro-screen--goals) .intro-screen__skip.bitt-button { animation: none; opacity: 1; }
   .intro-screen--goals .intro-screen__skip, .intro-screen--goals .intro-screen__copy, .intro-screen--goals .intro-screen__action { animation: none; opacity: 0; visibility: hidden; }
 }
 

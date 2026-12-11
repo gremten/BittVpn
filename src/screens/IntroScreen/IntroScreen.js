@@ -87,7 +87,7 @@ export default function IntroScreen({ onSkip, onContinue, onMatching, onBack, ma
         aria-hidden={goals ? undefined : 'true'}
         tabIndex={goals ? 0 : -1}
       />
-      <Button className="intro-screen__skip" size="small" type="ghost" color="none" onClick={onSkip}>
+      <Button className="intro-screen__skip" size="small" type="ghost" color="none" onClick={onSkip} tabIndex={started && !goals ? 0 : -1}>
         Пропустить
       </Button>
       <div className="intro-screen__copy">
