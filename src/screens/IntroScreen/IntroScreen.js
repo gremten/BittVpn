@@ -97,6 +97,7 @@ export default function IntroScreen({ onSkip, onContinue, onMatching, onBack, ma
       {goals && goalAction && (
         <AppTabBar type="action" color="ghost" hidden={matching}>
           <Button
+            className="intro-screen__goal-button"
             size="large"
             type="primary"
             color="accent"
