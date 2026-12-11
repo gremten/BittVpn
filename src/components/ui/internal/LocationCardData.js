@@ -91,9 +91,9 @@ function RecommendationLocationData({ code, title, price, ping, recommendation, 
           </div>
         </CountryIdentity>
         {disabled ? (
-          <Button size="small" state="disabled" className="bitt-location-card__price">{price} ₽</Button>
+          <Button size="small" form="squircle" state="disabled" className="bitt-location-card__price">{price} ₽</Button>
         ) : (
-          <span className="bitt-button bitt-button--small bitt-button--circle bitt-button--primary bitt-button--accent bitt-location-card__price">
+          <span className="bitt-button bitt-button--small bitt-button--squircle bitt-button--primary bitt-button--accent bitt-location-card__price">
             <span className="bitt-button__label">{price} ₽</span>
           </span>
         )}

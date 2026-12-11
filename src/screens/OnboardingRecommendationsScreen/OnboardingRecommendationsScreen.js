@@ -1,13 +1,12 @@
-import { Button, Card, LocationCard, Skeleton } from '../../components/ui';
+import { Block, Button, LocationCard, Skeleton } from '../../components/ui';
 import MatchDots from '../../components/ui/MatchDots';
-import countryMaps from './countryDots.json';
 import './OnboardingRecommendationsScreen.css';
 
 function TopRecommendation({ location, onClick }) {
   const { code, cardTitle, tags, matchedTags, pingMs, totalGoals, matchCount, matchPercent, price } = location;
   const orderedTags = [...matchedTags, ...tags.filter((tag) => !matchedTags.includes(tag))];
   return (
-    <Card className="onboarding-top" onClick={onClick}>
+    <Block type="inverse" className="onboarding-top" data-figma-node="5053:5904">
       <div className="onboarding-top__body">
         <div>
           <h2>{cardTitle.toLowerCase()}</h2>
@@ -19,24 +18,23 @@ function TopRecommendation({ location, onClick }) {
             ))}
           </p>
         </div>
-        <div className="onboarding-top__map">
-          <svg viewBox="0 0 64 52" aria-hidden="true">
-            {countryMaps[code]?.map(([x, y]) => <circle key={`${x},${y}`} cx={x} cy={y} r="1.1" />)}
-          </svg>
-          <span className="onboarding-top__ping">
-            {pingMs != null && <svg viewBox="0 0 12 8" aria-hidden="true"><path d="M1 7a5 5 0 0 1 10 0" /></svg>}
-            {pingMs ?? '—'} мс
-          </span>
-        </div>
+      </div>
+      <div className={`onboarding-top__art${code === 'DE' ? ' onboarding-top__art--germany' : ''}`}>
+        {code === 'DE' && <img src={`${process.env.PUBLIC_URL}/intro/assets/onboarding-germany.svg`} width="151" height="148" alt="" />}
+        <span className="onboarding-top__ping">
+          <span className="onboarding-top__ping-label">{pingMs ?? '—'} мс</span>
+        </span>
       </div>
       <div className="onboarding-top__footer">
         <div className="onboarding-top__match">
           <MatchDots total={totalGoals} filled={matchCount} color="inverted" />
           {matchCount > 0 && <span>{matchPercent}% метч</span>}
         </div>
-        <span className="onboarding-top__price">{price} ₽ / мес</span>
+        <Button className="onboarding-top__price" size="small" color="inverse" onClick={onClick}>
+          {price} ₽ / мес
+        </Button>
       </div>
-    </Card>
+    </Block>
   );
 }
 
@@ -49,16 +47,18 @@ export default function OnboardingRecommendationsScreen({ locations = [], onBack
 
   return (
     <section className="onboarding-recommendations" aria-labelledby="onboarding-recommendations-title">
-      <header className="onboarding-recommendations__nav">
-        <Button size="small" type="ghost" color="none" onClick={onBack}>‹ Назад</Button>
-      </header>
+      {onBack && (
+        <header className="onboarding-recommendations__nav">
+          <Button size="small" type="ghost" color="none" onClick={onBack}>‹ Назад</Button>
+        </header>
+      )}
       <div className="onboarding-recommendations__heading">
         <h1 id="onboarding-recommendations-title">Вот что тебе подойдёт</h1>
         {top ? <p>{subtitle}</p> : <Skeleton type="font" width={224} />}
       </div>
       {top ? (
         <TopRecommendation location={top} onClick={() => onOpenCountry(top.id)} />
-      ) : <Card state="loading" className="onboarding-top onboarding-top--loading" />}
+      ) : <Block state="loading" className="onboarding-top--loading" />}
       <section className="onboarding-recommendations__alternatives" aria-labelledby="onboarding-alternatives-title">
         <h2 id="onboarding-alternatives-title">/ещё варианты</h2>
         <div className="onboarding-recommendations__list">

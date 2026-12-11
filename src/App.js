@@ -409,6 +409,9 @@ export default function App() {
     nativeBackVisibleRef.current = shouldShowBack;
   }, [screenStack.length]);
 
+  const hasNativeBack = isTelegramMiniApp() && Boolean(getTelegramWebApp()?.BackButton?.show);
+  const onboardingBack = hasNativeBack ? undefined : goBack;
+
   const pushScreen = useCallback((nextScreen) => {
     setScreenStack((stack) => {
       const current = stack[stack.length - 1];
@@ -557,12 +560,12 @@ export default function App() {
             onSkip={goHome}
             onMatching={startOnboardingMatching}
             onContinue={finishOnboardingMatching}
-            onBack={goBack}
+            onBack={onboardingBack}
           />
         </div>
       )}
       {screen === SCREEN.ONBOARDING_RECOMMENDATIONS && (
-        <OnboardingRecommendationsScreen locations={onboardingResults} onBack={goBack} onOpenCountry={openCountry} />
+        <OnboardingRecommendationsScreen locations={onboardingResults} onBack={onboardingBack} onOpenCountry={openCountry} />
       )}
       {screen === SCREEN.MAIN && (
         <MainScreen

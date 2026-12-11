@@ -12,8 +12,12 @@ The renderer keeps the existing planet and chip arrival animation. Goals use the
 
 Same-origin messages check both origin and sender. The iframe sends `bitt-intro-ready`, `bitt-intro-matching` and `bitt-intro-goals-submit`. The last two carry the selected goal labels. App sends `bitt-intro-goals-start`, `bitt-intro-insets` (top and bottom px), `bitt-intro-matching-ready` and `bitt-intro-goals-restore` (selected goal labels). Restore clears the matching timers and restores the goal screen without replay.
 
-Selected chips converge into the 4×4 matrix by 180 ms, with 25 ms stagger. Pulse switches to twinkle at 720 ms. Local results finish at 1200 ms; slower results get the second caption after the 1300 ms fade begins. The matching view yields by 2000 ms. Reduced motion skips the transition.
+The React AppTabBar owns the fixed goal action. The renderer emits `bitt-intro-goals-action` with the label and enabled state, and accepts `bitt-intro-goals-match` from App. Chip widths use max-content and layout measurements ignore active transforms so WebView resizes cannot compress or overlap the rows.
+
+The title crossfades at the original header position. Chips replay the reveal curve in reverse. Unselected chips fade in place; selected chips land in the first cells of the 4×4 matrix with a 25 ms stagger. The same points then move along a continuous adjacent-cell snake path. Local results finish at 1280 ms. Slower results get a second caption and the matching view yields by 2000 ms. Reduced motion skips the transition.
 
 Source of truth for the stage (timeline, curves, values): `research/intro_animation_timeline.md` §0а and `prototypes/intro-animation/` in the `design` branch; `public/intro/planet.html` = that prototype with external fonts (`assets/`) and the renderer's own welcome text/buttons hidden. Keep both in sync.
 
 The planet can be spun before «Начать путешествие». Dots exist all over the planet (land brighter, ocean darker), so nothing is turned back: at the press the renderer takes the current orientation, stops inertia/idle rotation and picks the site for the ten dots near the disc centre where there are more bright (land) dots. Performance notes: the reveal curve is not solved per dot per frame, the dot loop is skipped once the planet has faded, and on slow devices the canvas resolution is lowered during the stage (see `applyDpr` in `public/intro/planet.html`).
+
+Matching cancellation uses Telegram BackButton in the Mini App. The intro renders its web back control only when App supplies it as a fallback.

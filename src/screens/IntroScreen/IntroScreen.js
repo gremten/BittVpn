@@ -8,6 +8,7 @@ export default function IntroScreen({ onSkip, onContinue, onMatching, onBack, ma
   const [started, setStarted] = useState(false);
   const [rendererReady, setRendererReady] = useState(false);
   const [goals, setGoals] = useState(false);
+  const [goalAction, setGoalAction] = useState(null);
 
   const post = useCallback((message) => {
     frameRef.current?.contentWindow?.postMessage(message, window.location.origin);
@@ -43,6 +44,9 @@ export default function IntroScreen({ onSkip, onContinue, onMatching, onBack, ma
         setRendererReady(true);
         postInsets();
       }
+      if (event.data?.type === 'bitt-intro-goals-action') {
+        setGoalAction({ enabled: event.data.enabled, label: event.data.label });
+      }
       if (event.data?.type === 'bitt-intro-matching') onMatching(event.data.goals);
       if (event.data?.type === 'bitt-intro-goals-submit') onContinue(event.data.goals);
     };
@@ -70,7 +74,7 @@ export default function IntroScreen({ onSkip, onContinue, onMatching, onBack, ma
       className={`intro-screen${started ? ' intro-screen--started' : ''}${goals ? ' intro-screen--goals' : ''}`}
       aria-label="Знакомство с BittVPN"
     >
-      {matching && (
+      {matching && onBack && (
         <Button className="intro-screen__back" size="small" type="ghost" color="none" onClick={onBack}>
           ‹ Назад
         </Button>
@@ -78,7 +82,7 @@ export default function IntroScreen({ onSkip, onContinue, onMatching, onBack, ma
       <iframe
         ref={frameRef}
         className="intro-screen__planet"
-        src={`${process.env.PUBLIC_URL}/intro/planet.html?v=onboarding-20261211`}
+        src={`${process.env.PUBLIC_URL}/intro/planet.html?v=onboarding-morph-2`}
         title={goals ? 'Для чего тебе нужен ВПН?' : ''}
         aria-hidden={goals ? undefined : 'true'}
         tabIndex={goals ? 0 : -1}
@@ -90,7 +94,21 @@ export default function IntroScreen({ onSkip, onContinue, onMatching, onBack, ma
         <p className="intro-screen__brand">BITTVPN</p>
         <h1 className="intro-screen__title">Нужные сервисы<br />без границ</h1>
       </div>
-      <div className="intro-screen__action">
+      {goals && goalAction && (
+        <AppTabBar type="action" color="ghost" hidden={matching}>
+          <Button
+            size="large"
+            type="primary"
+            color="accent"
+            state={goalAction.enabled && !matching ? 'default' : 'disabled'}
+            fullWidth
+            onClick={() => post({ type: 'bitt-intro-goals-match' })}
+          >
+            {goalAction.label}
+          </Button>
+        </AppTabBar>
+      )}
+      <div className="intro-screen__action" inert={goals ? '' : undefined}>
         <AppTabBar type="action" color="ghost">
           <Button size="large" type="primary" color="accent" fullWidth onClick={handleStart}>
             Начать путешествие
