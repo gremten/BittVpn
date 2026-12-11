@@ -46,7 +46,7 @@ One shared fixed bottom component with exactly two visual variants.
 | `selected`, `onSelect` | navigation only |
 | `children` | action content |
 | `label`, `subline`, `showSubtle` | action convenience API |
-| `hidden` | shared action exit motion |
+| `hidden` | Controls use the intro’s shared 380 ms fade curve on exit |
 
 ## Invariant
 

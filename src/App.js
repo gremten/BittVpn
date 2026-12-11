@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { flushSync } from 'react-dom';
 import { AppShell, AppToast } from './components/layout';
 import { Block, Card, Skeleton } from './components/ui';
 import MainScreen from './screens/MainScreen';
@@ -196,6 +197,8 @@ export default function App() {
   const toastLifetimeRef = useRef(new Map());
   const toastPresenceTimerRef = useRef(new Map());
   const nativeBackVisibleRef = useRef(null);
+  const screenSurfaceRef = useRef(null);
+  const screenMotionRef = useRef(null);
 
   const screen = screenStack[screenStack.length - 1] || SCREEN.MAIN;
   const inOnboarding = screenStack[0] === SCREEN.INTRO;
@@ -367,21 +370,69 @@ export default function App() {
     });
   }, [screen]);
 
+  const changeScreen = useCallback((update, mode) => {
+    const surface = screenSurfaceRef.current;
+    const current = screenMotionRef.current;
+    if (!surface?.animate || window.matchMedia("(prefers-reduced-motion: reduce)").matches || mode === "none") {
+      screenMotionRef.current = null;
+      current?.animations.forEach(animation => animation.cancel());
+      update();
+      return;
+    }
+
+    if (current) {
+      current.update = update;
+      return;
+    }
+
+    const candidates = [...surface.querySelectorAll("button, a[href], h1, h2, h3, p, [role=heading], [data-screen-exit]")];
+    const bounds = surface.getBoundingClientRect();
+    const visible = candidates.filter((node) => {
+      if (node.closest("[hidden], [aria-hidden=true]")) return false;
+      const rect = node.getBoundingClientRect();
+      return rect.width && rect.height && rect.bottom > Math.max(0, bounds.top)
+        && rect.top < Math.min(window.innerHeight, bounds.bottom);
+    });
+    const visibleSet = new Set(visible);
+    const elements = visible.filter((node) => {
+      for (let ancestor = node.parentElement; ancestor !== surface; ancestor = ancestor.parentElement) {
+        if (visibleSet.has(ancestor)) return false;
+      }
+      return true;
+    });
+    if (!elements.length) { update(); return; }
+
+    const style = getComputedStyle(surface);
+    const duration = parseFloat(style.getPropertyValue("--screen-fade-out-duration"));
+    const easing = style.getPropertyValue("--screen-fade-out-ease").trim();
+    const frames = elements.map(node => ({ node, opacity: Number(getComputedStyle(node).opacity) }));
+    const animations = frames.map(({ node, opacity }) => node.animate([{ opacity }, { opacity: 0 }],
+      { duration, easing, fill: "forwards" }));
+    const motion = { animations, update };
+    screenMotionRef.current = motion;
+    Promise.allSettled(animations.map(animation => animation.finished)).then(() => {
+      if (screenMotionRef.current !== motion) return;
+      screenMotionRef.current = null;
+      flushSync(motion.update);
+      animations.forEach(animation => animation.cancel());
+    });
+  }, []);
+
   const goBack = useCallback(() => {
     const checkoutPaymentSucceeded = screen === SCREEN.HISTORY_DETAIL
       && selectedHistoryOperation?.paymentOrigin === 'checkout'
       && selectedHistoryOperation?.detailState === 'success';
-
-    if (checkoutPaymentSucceeded) {
-      setScreenStack([SCREEN.MAIN]);
-      setPaymentDraft(null);
-      setSelectedHistoryOperation(null);
-    } else {
-      setScreenStack((stack) => stack.length > 1 ? stack.slice(0, -1) : [SCREEN.MAIN]);
-    }
-
-    scrollToTop();
-  }, [screen, selectedHistoryOperation?.detailState, selectedHistoryOperation?.paymentOrigin]);
+    changeScreen(() => {
+      if (checkoutPaymentSucceeded) {
+        setScreenStack([SCREEN.MAIN]);
+        setPaymentDraft(null);
+        setSelectedHistoryOperation(null);
+      } else {
+        setScreenStack((stack) => stack.length > 1 ? stack.slice(0, -1) : [SCREEN.MAIN]);
+      }
+      scrollToTop();
+    }, screen === SCREEN.ONBOARDING_MATCHING ? "none" : undefined);
+  }, [changeScreen, screen, selectedHistoryOperation?.detailState, selectedHistoryOperation?.paymentOrigin]);
 
   useEffect(() => {
     const tg = getTelegramWebApp();
@@ -412,46 +463,56 @@ export default function App() {
   const hasNativeBack = isTelegramMiniApp() && Boolean(getTelegramWebApp()?.BackButton?.show);
   const onboardingBack = hasNativeBack ? undefined : goBack;
 
-  const pushScreen = useCallback((nextScreen) => {
-    setScreenStack((stack) => {
-      const current = stack[stack.length - 1];
-      if (current === nextScreen) return stack;
-      return [...stack, nextScreen];
+  const pushScreen = useCallback((nextScreen, prepare) => {
+    if (screen === nextScreen) return;
+    changeScreen(() => {
+      prepare?.();
+      setScreenStack((stack) => stack[stack.length - 1] === nextScreen ? stack : [...stack, nextScreen]);
+      scrollToTop();
     });
-    scrollToTop();
-  }, []);
+  }, [changeScreen, screen]);
 
   const goHome = useCallback(() => {
-    setScreenStack([SCREEN.MAIN]);
-    scrollToTop();
-  }, []);
+    if (screen === SCREEN.MAIN) return;
+    changeScreen(() => {
+      setScreenStack([SCREEN.MAIN]);
+      scrollToTop();
+    });
+  }, [changeScreen, screen]);
 
   const openLocations = useCallback((nextTab) => {
-    if (nextTab === LOCATIONS_TABS.PURCHASED || nextTab === LOCATIONS_TABS.AVAILABLE) {
-      setLocationsTab(nextTab);
-    }
-    setScreenStack([SCREEN.LOCATIONS]);
-    scrollToTop();
-  }, []);
+    const selectTab = () => {
+      if (nextTab === LOCATIONS_TABS.PURCHASED || nextTab === LOCATIONS_TABS.AVAILABLE) setLocationsTab(nextTab);
+    };
+    if (screen === SCREEN.LOCATIONS) { selectTab(); return; }
+    changeScreen(() => {
+      selectTab();
+      setScreenStack([SCREEN.LOCATIONS]);
+      scrollToTop();
+    });
+  }, [changeScreen, screen]);
 
   const startOnboardingMatching = useCallback((labels) => {
     const goals = normalizeOnboardingGoals(labels);
     if (!goals.length) return;
-    setOnboardingGoals(goals);
-    pushScreen(SCREEN.ONBOARDING_MATCHING);
-  }, [pushScreen]);
+    changeScreen(() => {
+      setOnboardingGoals(goals);
+      setScreenStack((stack) => stack[stack.length - 1] === SCREEN.INTRO ? [...stack, SCREEN.ONBOARDING_MATCHING] : stack);
+    }, "none");
+  }, [changeScreen]);
 
   const finishOnboardingMatching = useCallback((labels) => {
-    if (!normalizeOnboardingGoals(labels).length) return;
-    setScreenStack((stack) => stack[stack.length - 1] === SCREEN.ONBOARDING_MATCHING
+    if (!isMatching || !normalizeOnboardingGoals(labels).length) return;
+    changeScreen(() => setScreenStack((stack) => stack[stack.length - 1] === SCREEN.ONBOARDING_MATCHING
       ? [...stack.slice(0, -1), SCREEN.ONBOARDING_RECOMMENDATIONS]
-      : stack);
-  }, []);
+      : stack), "none");
+  }, [changeScreen, isMatching]);
 
   const openCountry = useCallback((locationId) => {
-    setSelectedLocationId(locationId);
-    setSelectedMonths(1);
-    pushScreen(SCREEN.COUNTRY);
+    pushScreen(SCREEN.COUNTRY, () => {
+      setSelectedLocationId(locationId);
+      setSelectedMonths(1);
+    });
   }, [pushScreen]);
 
   const openSpecifications = useCallback(() => {
@@ -459,13 +520,11 @@ export default function App() {
   }, [pushScreen]);
 
   const openCheckout = useCallback((months) => {
-    setSelectedMonths(months);
-    pushScreen(SCREEN.CHECKOUT);
+    pushScreen(SCREEN.CHECKOUT, () => setSelectedMonths(months));
   }, [pushScreen]);
 
   const openPaymentSimulation = useCallback((draft) => {
-    setPaymentDraft(draft);
-    pushScreen(SCREEN.PAYMENT_SIMULATION);
+    pushScreen(SCREEN.PAYMENT_SIMULATION, () => setPaymentDraft(draft));
   }, [pushScreen]);
 
   const completePaymentSimulation = useCallback(() => {
@@ -483,26 +542,25 @@ export default function App() {
       extraDevices: paymentDraft.extraDevices ? `${paymentDraft.extraDevices} ед.` : '0 ед.',
     };
 
-    setSelectedHistoryOperation(operation);
-    setScreenStack((stack) => {
-      const withoutSimulation = stack[stack.length - 1] === SCREEN.PAYMENT_SIMULATION
-        ? stack.slice(0, -1)
-        : stack;
-      return [...withoutSimulation, SCREEN.HISTORY_DETAIL];
+    changeScreen(() => {
+      setSelectedHistoryOperation(operation);
+      setScreenStack((stack) => {
+        const withoutSimulation = stack[stack.length - 1] === SCREEN.PAYMENT_SIMULATION ? stack.slice(0, -1) : stack;
+        return [...withoutSimulation, SCREEN.HISTORY_DETAIL];
+      });
+      scrollToTop();
     });
-    scrollToTop();
-  }, [paymentDraft]);
+  }, [changeScreen, paymentDraft]);
 
   const continueCheckoutPayment = useCallback(() => {
     if (selectedHistoryOperation?.paymentOrigin !== 'checkout' || !paymentDraft) return;
-    setScreenStack((stack) => {
-      if (stack[stack.length - 1] === SCREEN.HISTORY_DETAIL) {
-        return [...stack.slice(0, -1), SCREEN.PAYMENT_SIMULATION];
-      }
-      return [...stack, SCREEN.PAYMENT_SIMULATION];
+    changeScreen(() => {
+      setScreenStack((stack) => stack[stack.length - 1] === SCREEN.HISTORY_DETAIL
+        ? [...stack.slice(0, -1), SCREEN.PAYMENT_SIMULATION]
+        : [...stack, SCREEN.PAYMENT_SIMULATION]);
+      scrollToTop();
     });
-    scrollToTop();
-  }, [paymentDraft, selectedHistoryOperation?.paymentOrigin]);
+  }, [changeScreen, paymentDraft, selectedHistoryOperation?.paymentOrigin]);
 
   useEffect(() => {
     const checkoutPaymentWaiting = screen === SCREEN.HISTORY_DETAIL
@@ -534,18 +592,20 @@ export default function App() {
   ]);
 
   const openProfile = useCallback(() => {
-    setScreenStack([SCREEN.PROFILE]);
-    scrollToTop();
-  }, []);
+    if (screen === SCREEN.PROFILE) return;
+    changeScreen(() => {
+      setScreenStack([SCREEN.PROFILE]);
+      scrollToTop();
+    });
+  }, [changeScreen, screen]);
   const openReferral = useCallback(() => pushScreen(SCREEN.REFERRAL), [pushScreen]);
   const openHistory = useCallback(() => pushScreen(SCREEN.HISTORY), [pushScreen]);
   const openHistoryDetail = useCallback((operation) => {
-    setSelectedHistoryOperation(operation);
-    pushScreen(SCREEN.HISTORY_DETAIL);
+    pushScreen(SCREEN.HISTORY_DETAIL, () => setSelectedHistoryOperation(operation));
   }, [pushScreen]);
 
   return (
-    <AppShell figmaNode={figmaNode}>
+    <AppShell figmaNode={figmaNode} surfaceRef={screenSurfaceRef}>
       {!appReady ? (
         <AppLoadingScreen />
       ) : (

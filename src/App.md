@@ -17,6 +17,10 @@ Application state/orchestration root for the Telegram Mini App.
 - `App` owns the selected History operation payload while HistoryDetail is active. `HistoryScreen` supplies an explicit `detailState`; App uses that state both to render `HistoryDetailScreen` and to expose the matching Figma node through `AppShell`.
 - `App` also owns the transient Checkout payment draft while the provider imitation is active. `CheckoutScreen` confirms provider + live total, App pushes `PaymentSimulationScreen` (`7370:33064`), then `Оплатить (Имитация)` replaces that stack entry with the existing `HistoryDetailScreen` waiting state (`6128:23570`). Checkout-generated waiting state automatically becomes the existing success/`Оплачено` state (`6128:23400`) after **3000 ms**; `HistoryDetailScreen` owns the ensuing 450 ms timer → check/status-content visual morph, while App still owns only the state/timer. Back from that success result resets navigation to Main.
 
+## Screen transitions
+
+Visible controls, headings and text on the outgoing screen reuse the intro’s 380 ms opacity curve. Feature-specific groups can opt in with `data-screen-exit`. The screen background and decorative art stay visible through the exit. Route-specific data is applied at the same time as the stack update. The loader owns its 200 ms exit and the recommendation screen opens as soon as that exit finishes. Back cancels a running match immediately. Reduced motion skips the element fade.
+
 ## Global toast ownership
 
 - `App` owns `toasts`, each toast's independent lifetime timer, and `activeToastIds` used by toast-coupled controls such as `CopyIconButton`.

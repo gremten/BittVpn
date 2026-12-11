@@ -12,6 +12,7 @@ Global application shell and Figma-node marker wrapper.
 | --- | --- |
 | `children` | `required/controlled by caller` |
 | `figmaNode` | `required/controlled by caller` |
+| `surfaceRef` | The opacity animation target for screen navigation |
 
 ## Invariants
 

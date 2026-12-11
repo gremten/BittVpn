@@ -82,6 +82,10 @@ button:focus-visible,
 }
 
 .app-shell {
+  --screen-fade-in-duration: 350ms;
+  --screen-fade-in-ease: cubic-bezier(.25,0,.1,1);
+  --screen-fade-out-duration: 380ms;
+  --screen-fade-out-ease: cubic-bezier(.4,0,.6,1);
   position: relative;
   isolation: isolate;
   width: 100%;

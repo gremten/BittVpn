@@ -594,6 +594,12 @@
   pointer-events:auto;
   transition:opacity 160ms ease, transform 220ms ease;
 }
+.bitt-app-tabbar--hidden {
+  transition:opacity var(--screen-fade-out-duration) var(--screen-fade-out-ease), transform 220ms ease;
+}
+@media (prefers-reduced-motion: reduce) {
+  .bitt-app-tabbar, .bitt-app-tabbar.bitt-app-tabbar--hidden { transition:none; }
+}
 .bitt-app-tabbar--navigation {
   /* Figma 5948:20583. Navigation owns no visible outer surface; only the
      Navigator pill paints. Its spacing is independent from action CTA math. */

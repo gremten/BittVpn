@@ -25,8 +25,8 @@
 .intro-screen__brand { margin: 0 0 8px; color: rgba(255,255,255,.5); font: 400 24px/29px 'Intro Nothing', monospace; }
 .intro-screen__title { margin: 0; color: #fff; font: 400 clamp(26px, 7.9vw, 32px)/1.25 'Intro Martian', sans-serif; }
 .intro-screen__action { opacity: 0; pointer-events: none; }
-.intro-screen--started .intro-screen__copy { animation: intro-fade-up 350ms cubic-bezier(.25,0,.1,1) 2250ms both; }
-.intro-screen--started .intro-screen__action { animation: intro-fade 350ms cubic-bezier(.25,0,.1,1) 2350ms both; pointer-events: auto; }
+.intro-screen--started .intro-screen__copy { animation: intro-fade-up var(--screen-fade-in-duration) var(--screen-fade-in-ease) 2250ms both; }
+.intro-screen--started .intro-screen__action { animation: intro-fade var(--screen-fade-in-duration) var(--screen-fade-in-ease) 2350ms both; pointer-events: auto; }
 @keyframes intro-fade { from { opacity: 0; } to { opacity: 1; } }
 @keyframes intro-fade-up { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
 /* Goals stage: after «Начать путешествие» the React copy and controls fade out (380ms, as the renderer's own UI did) and the renderer
@@ -34,10 +34,10 @@
 .intro-screen--goals .intro-screen__skip,
 .intro-screen--goals .intro-screen__copy,
 .intro-screen--goals .intro-screen__action {
-  animation: intro-fade-out 380ms cubic-bezier(.4,0,.6,1) both;
+  animation: intro-fade-out var(--screen-fade-out-duration) var(--screen-fade-out-ease) both;
   pointer-events: none;
 }
-.intro-screen--goals .intro-screen__skip { visibility: hidden; transition: visibility 0s linear 380ms; }
+.intro-screen--goals .intro-screen__skip { visibility: hidden; transition: visibility 0s linear var(--screen-fade-out-duration); }
 @keyframes intro-fade-out { from { opacity: 1; } to { opacity: 0; visibility: hidden; } }
 @media (prefers-reduced-motion: reduce) {
   .intro-screen--started .intro-screen__copy, .intro-screen--started .intro-screen__action { animation: none; opacity: 1; }

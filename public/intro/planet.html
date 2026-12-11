@@ -754,11 +754,34 @@ function startMatchingTransition() {
   let resultsReady = false;
   let motionReady = REDUCED || typeof gMatrix.animate !== "function";
   const isCurrent = () => matchingActive && finishWhenReady === ready;
-  function submitIfReady() {
-    if (!isCurrent() || !resultsReady || !motionReady) return;
-    finishWhenReady = null;
+  let exiting = false;
+  async function submitIfReady() {
+    if (exiting || !isCurrent() || !resultsReady || !motionReady) return;
+    exiting = true;
     clearMatchTimers();
-    matchAnimations.forEach(animation => animation.pause());
+    if (!REDUCED && matchAnimations.length) {
+      matchAnimations.forEach(animation => animation.pause());
+      const matrix = gMatrix.getBoundingClientRect();
+      const cx = matrix.left + matrix.width / 2;
+      const cy = matrix.top + matrix.height / 2;
+      const dots = [...gMatrix.children, ...gMatch.querySelectorAll(".match-point")];
+      const poses = dots.map(dot => {
+        const { left, top, width, height } = dot.getBoundingClientRect();
+        return { dot, transform: getComputedStyle(dot).transform, dx: (left + width / 2 - cx) * .22, dy: (top + height / 2 - cy) * .22 };
+      });
+      const options = { duration: 200, easing: matchFadeEase };
+      poses.forEach(({ dot, transform, dx, dy }) => {
+        const position = transform === "none" ? "" : transform;
+        animateMatch(dot, [
+          { transform },
+          { transform: pointTransform([dx, dy]) + " " + position + " scale3d(.88,.66,1)" },
+        ], options);
+      });
+      const fade = animateMatch(gMatch, [{ opacity: 1 }, { opacity: 0 }], options);
+      await Promise.allSettled([fade.finished]);
+    }
+    if (!isCurrent()) return;
+    finishWhenReady = null;
     window.parent.postMessage({ type: "bitt-intro-goals-submit", goals: chosen.map(i => chipEls[i].label) }, location.origin);
   }
   function ready() { resultsReady = true; submitIfReady(); }
