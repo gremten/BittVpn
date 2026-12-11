@@ -16,7 +16,7 @@ The React AppTabBar owns the fixed goal action. The renderer emits `bitt-intro-g
 
 The title crossfades at its original position. Matching animates transform and opacity with Web Animations, with geometry measured once. Selected labels fade before the pills move. The selected pill reaches 50% corner radii before being replaced by the dot, so the endpoint is an exact circle even under unequal horizontal and vertical scaling. Unselected chips shrink and fade in place while the selected chips settle in the first row. The 4×4 background then fades in over 205 ms. The snake starts once the background is visible and moves for at least 535 ms before a ready result can replace the loader. Results ready before the sequence ends wait for that minimum; without motion the ready result can open immediately. Telegram Back cancels animations and restores the previous selection.
 
-Once both the result and minimum animation are ready, the loader pauses the snake and moves its dots outward while compressing them vertically and fading the layer over 200 ms. Recommendations mount after this exit.
+Once both the result and the two-second minimum are ready, the loader pauses the snake and moves its dots outward while compressing them vertically and fading the layer over 300 ms. Recommendations mount after this exit.
 
 Source of truth for the stage (timeline, curves, values): `research/intro_animation_timeline.md` §0а and `prototypes/intro-animation/` in the `design` branch; `public/intro/planet.html` = that prototype with external fonts (`assets/`) and the renderer's own welcome text/buttons hidden. Keep both in sync.
 
@@ -24,4 +24,6 @@ The planet can be spun before «Начать путешествие». Dots exis
 
 Matching cancellation uses Telegram BackButton in the Mini App. The intro renders its web back control only when App supplies it as a fallback.
 
-The Skip button appears with the main welcome action at 2350 ms, and is unreachable before then. The disabled goal action uses bittos mapped tokens bg/action/disabled (neutral #0A0C0F at 40%) and text/action/disabled (#919293), resolved from the current Figma variables.
+The Skip button appears with the main welcome action at 2350 ms, and is unreachable before then. The disabled goal action uses bittos mapped tokens bg/action/disabled (solid #0E1116) and text/action/disabled (#919293), as specified for the goal action.
+
+The goal heading, subtitle and fixed action start together and use the same 300 ms curve. Matching waits at least 2 seconds and for results; reduced motion waits for results without artificial delay.

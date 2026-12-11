@@ -82,7 +82,7 @@ export default function IntroScreen({ onSkip, onContinue, onMatching, onBack, ma
       <iframe
         ref={frameRef}
         className="intro-screen__planet"
-        src={`${process.env.PUBLIC_URL}/intro/planet.html?v=onboarding-morph-6`}
+        src={`${process.env.PUBLIC_URL}/intro/planet.html?v=onboarding-morph-7`}
         title={goals ? 'Для чего тебе нужен ВПН?' : ''}
         aria-hidden={goals ? undefined : 'true'}
         tabIndex={goals ? 0 : -1}
@@ -95,7 +95,7 @@ export default function IntroScreen({ onSkip, onContinue, onMatching, onBack, ma
         <h1 className="intro-screen__title">Нужные сервисы<br />без границ</h1>
       </div>
       {goals && goalAction && (
-        <AppTabBar type="action" color="ghost" hidden={matching}>
+        <div className="intro-screen__goal-appear"><AppTabBar type="action" color="ghost" hidden={matching}>
           <Button
             className="intro-screen__goal-button"
             size="large"
@@ -107,7 +107,7 @@ export default function IntroScreen({ onSkip, onContinue, onMatching, onBack, ma
           >
             {goalAction.label}
           </Button>
-        </AppTabBar>
+        </AppTabBar></div>
       )}
       <div className="intro-screen__action" inert={goals ? '' : undefined}>
         <AppTabBar type="action" color="ghost">

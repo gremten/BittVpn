@@ -393,8 +393,8 @@ const SETTINGS = {
       textAfter:  0.7,         // подпись проявляется, когда фон вырос на эту долю (сначала фон, потом текст)
       textMs:     240,
       title:      [2350, 2650],// 3. «Для чего тебе нужен ВПН?»
-      subtitle:   [2400, 2700],
-      button:     [2550, 2850],// 4. кнопка внизу
+      subtitle:   [2350, 2650],
+      button:     [2350, 2650],// 4. кнопка внизу
       end:        0,           // считается сам: конец последней анимации + 50 мс
     },
     ease: {
@@ -752,11 +752,12 @@ function startMatchingTransition() {
   clearMatchTimers();
   const chosen = [...selected];
   let resultsReady = false;
+  let minimumElapsed = REDUCED;
   let motionReady = REDUCED || typeof gMatrix.animate !== "function";
   const isCurrent = () => matchingActive && finishWhenReady === ready;
   let exiting = false;
   async function submitIfReady() {
-    if (exiting || !isCurrent() || !resultsReady || !motionReady) return;
+    if (exiting || !isCurrent() || !resultsReady || !motionReady || !minimumElapsed) return;
     exiting = true;
     clearMatchTimers();
     if (!REDUCED && matchAnimations.length) {
@@ -769,7 +770,7 @@ function startMatchingTransition() {
         const { left, top, width, height } = dot.getBoundingClientRect();
         return { dot, transform: getComputedStyle(dot).transform, dx: (left + width / 2 - cx) * .22, dy: (top + height / 2 - cy) * .22 };
       });
-      const options = { duration: 200, easing: matchFadeEase };
+      const options = { duration: 300, easing: matchFadeEase };
       poses.forEach(({ dot, transform, dx, dy }) => {
         const position = transform === "none" ? "" : transform;
         animateMatch(dot, [
@@ -804,7 +805,7 @@ function startMatchingTransition() {
       gMatchTitle.classList.remove("swap");
     }, 200));
   }, 1500));
-  matchTimers.push(setTimeout(ready, 2000));
+  matchTimers.push(setTimeout(() => { minimumElapsed = true; submitIfReady(); }, 2000));
   animateMatchingChips(chosen, isCurrent, () => { motionReady = true; submitIfReady(); }).catch(() => {
     motionReady = true;
     submitIfReady();
@@ -1184,7 +1185,7 @@ function goalsDom(t) {
       const ts = c.tg0 + GT.textAfter * GT.growMs; c.t.style.opacity = EG.text(prog(t, [ts, ts + GT.textMs])).toFixed(3);
     } else { el.style.opacity = ''; el.style.clipPath = ''; el.style.transform = ''; c.t.style.opacity = ''; }
   });
-  if (!hostGoalActionShown && t >= gEndAbs() && document.documentElement.classList.contains('embedded-goal-action')) {
+  if (!hostGoalActionShown && t >= GT.start + GT.title[0] && document.documentElement.classList.contains('embedded-goal-action')) {
     hostGoalActionShown = true;
     syncBtn();
   }
