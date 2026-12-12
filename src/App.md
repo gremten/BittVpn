@@ -120,4 +120,4 @@ App owns the goals and ranks the offers. The matching stack entry is replaced by
 
 The intro mounts immediately while the app fonts load. The Main-shaped skeleton is reserved for other screens waiting on fonts. Intro text and actions remain hidden until font readiness resolves.
 
-Navigation from recommendations and all later screens is instant. Intro and the matching loader keep their authored transitions.
+Intro, matching and recommendation screens keep their authored transitions. Navigation from all later screens is instant.

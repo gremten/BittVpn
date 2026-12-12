@@ -373,7 +373,7 @@ export default function App() {
   const changeScreen = useCallback((update, mode) => {
     const surface = screenSurfaceRef.current;
     const current = screenMotionRef.current;
-    if (screen !== SCREEN.INTRO || !surface?.animate || window.matchMedia("(prefers-reduced-motion: reduce)").matches || mode === "none") {
+    if ((screen !== SCREEN.INTRO && screen !== SCREEN.ONBOARDING_RECOMMENDATIONS) || !surface?.animate || window.matchMedia("(prefers-reduced-motion: reduce)").matches || mode === "none") {
       screenMotionRef.current = null;
       current?.animations.forEach(animation => animation.cancel());
       update();
