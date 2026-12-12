@@ -373,7 +373,7 @@ export default function App() {
   const changeScreen = useCallback((update, mode) => {
     const surface = screenSurfaceRef.current;
     const current = screenMotionRef.current;
-    if (!surface?.animate || window.matchMedia("(prefers-reduced-motion: reduce)").matches || mode === "none") {
+    if (screen !== SCREEN.INTRO || !surface?.animate || window.matchMedia("(prefers-reduced-motion: reduce)").matches || mode === "none") {
       screenMotionRef.current = null;
       current?.animations.forEach(animation => animation.cancel());
       update();
@@ -416,7 +416,7 @@ export default function App() {
       flushSync(motion.update);
       animations.forEach(animation => animation.cancel());
     });
-  }, []);
+  }, [screen]);
 
   const goBack = useCallback(() => {
     const checkoutPaymentSucceeded = screen === SCREEN.HISTORY_DETAIL
